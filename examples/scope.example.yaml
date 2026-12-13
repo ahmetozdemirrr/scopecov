@@ -1,0 +1,31 @@
+# Örnek kapsam hedefi. FORMAT HENÜZ KESİN DEĞİL (bkz. docs/decisions/0003).
+
+target:
+  name: parser-error-paths
+  files:
+    - path: src/parser.c
+      lines: [120-185, 240-260]
+    - path: src/lexer.c          # satır aralığı yoksa tüm dosya
+
+tests:
+  # Her test ayrı çalıştırılır; test başına kapsam bu ayrımla elde edilir.
+  - name: empty-input
+    command: ./build/test_parser --case empty
+  - name: malformed-header
+    command: ./build/test_parser --case malformed
+
+collect:
+  adapter: local                 # local | tftp | command (M4)
+  gcov: gcov-14
+
+# Uzak hedef örneği (M4). Komutlar hedefe özgüdür ve tamamen kullanıcı
+# tarafından tanımlanır; scopecov bunları yalnızca sırasıyla çalıştırır.
+# collect:
+#   adapter: command
+#   reset: ./scripts/target-reset-counters.sh
+#   run:   ./scripts/target-run.sh {test}
+#   fetch: ./scripts/target-fetch-gcda.sh {output_dir}
+
+report:
+  formats: [terminal]            # terminal | json | html
+  conditions: true               # GCC >= 14, -fcondition-coverage gerekir
