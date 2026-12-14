@@ -34,6 +34,8 @@ add_library(scopecov_core STATIC
     src/discover/cases.cpp
     src/collect/gcov.cpp
     src/collect/run.cpp
+    src/collect/stream.cpp
+    src/collect/target.cpp
     src/cli/config.cpp
     src/cli/plan.cpp)
 target_link_libraries(scopecov_core PUBLIC scopecov_options)

@@ -4,6 +4,7 @@
 #include "cli/plan.hpp"
 #include "collect/gcov.hpp"
 #include "collect/run.hpp"
+#include "collect/target.hpp"
 #include "discover/notes.hpp"
 #include "parse/gcov_json.hpp"
 #include "report/json.hpp"
@@ -134,6 +135,11 @@ fs::path as_path(const std::string &utf8) {
     return fs::path(std::u8string(utf8.begin(), utf8.end()));
 }
 
+std::string text_of(const fs::path &path) {
+    const std::u8string text = path.generic_u8string();
+    return {text.begin(), text.end()};
+}
+
 scopecov::Config load_config(const std::string &path) {
     const fs::path file = fs::absolute(path);
     const std::u8string dir = file.parent_path().generic_u8string();
@@ -164,8 +170,10 @@ std::vector<scopecov::PlannedTest> planned(const scopecov::Config &config, const
         ctest = scopecov::list_ctest(config.ctest, config.build_dir);
     }
     // Listing cases runs the tests; their coverage data must not reach the build tree.
-    const auto list = [&work](const scopecov::Command &command) {
-        return scopecov::run_with_prefix(command, work.path() / "list");
+    const auto list = [&work](scopecov::Command command) {
+        const fs::path out = work.path() / "list";
+        command.line = scopecov::expand(command.line, text_of(out), "");
+        return scopecov::run_with_prefix(command, out);
     };
     return scopecov::plan_tests(config, ctest, list);
 }
@@ -227,6 +235,7 @@ int list_command(const std::vector<std::string_view> &args) {
     const RunOptions options = run_options(args, true);
     const scopecov::Config config = load_config(options.config);
     const WorkDir work(config.work);
+    const scopecov::TargetSession session(config.target, config.root, work.path());
     for (const scopecov::PlannedTest &test : planned(config, work)) {
         std::cout << test.name << '\n';
     }
@@ -245,6 +254,7 @@ int run_command(const std::vector<std::string_view> &args) {
         throw std::runtime_error("no .gcno files under " + config.build_dir +
                                  ": build with --coverage first");
     }
+    const scopecov::TargetSession session(config.target, config.root, work);
     const auto tests = scopecov::filter_tests(planned(config, work_dir), options.tests);
 
     // Every line of the scope, with no counts.
@@ -260,17 +270,21 @@ int run_command(const std::vector<std::string_view> &args) {
         for (std::size_t i = next++; i < tests.size(); i = next++) {
             const fs::path prefix = work / "runs" / std::to_string(i);
             runs[i].name = tests[i].name;
+            bool data = false;
             try {
-                runs[i].status = scopecov::run_with_prefix(tests[i].command, prefix).status;
-                runs[i].targets =
-                    coverage_of(config, conditions, scopecov::mirror_notes(notes, prefix, true));
+                runs[i].status = scopecov::run_test(config.target, config.root, tests[i].command,
+                                                    tests[i].name, prefix)
+                                     .status;
+                const auto with_data = scopecov::mirror_notes(notes, prefix, true);
+                data = !with_data.empty();
+                runs[i].targets = coverage_of(config, conditions, with_data);
             } catch (const std::exception &error) {
                 failures[i] = error.what();
             }
             const std::lock_guard lock(progress);
             std::cerr << std::format("[{}/{}] {}", ++done, tests.size(), tests[i].name)
                       << (runs[i].status == 0 ? "" : std::format("  exit {}", runs[i].status))
-                      << '\n';
+                      << (data || !failures[i].empty() ? "" : "  (no coverage data)") << '\n';
         }
     };
     const std::size_t jobs = std::min<std::size_t>(options.jobs ? options.jobs : config.jobs,

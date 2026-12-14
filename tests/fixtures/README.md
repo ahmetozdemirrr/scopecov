@@ -13,4 +13,5 @@ inline fonksiyon, birden çok dosya.
 
 Durum: M2 — `classify.c` (kısa devreli koşul, hiç çağrılmayan fonksiyon),
 `sign.c` + `sign_test.cpp` (iki doctest case'i; case başına kapsam),
-`both.c` + `both_test.cpp` (`a && b`; MC/DC ancak üç case birlikte tamam).
+`both.c` + `both_test.cpp` (`a && b`; MC/DC ancak üç case birlikte tamam),
+`remote_main.c` (dosya sistemi olmayan hedef taklidi; `both.c`'yi gcov akışıyla gönderir).

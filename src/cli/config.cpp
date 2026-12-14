@@ -164,7 +164,7 @@ Config parse_config(std::string_view text, const std::string &dir) {
     Config config;
     config.root = normalize_path(dir, dir);
     const yaml::Mapping &top = mapping(document, "the config");
-    check_keys(document, top, {"build", "tests", "scope", "collect"});
+    check_keys(document, top, {"build", "target", "tests", "scope", "collect"});
 
     const yaml::Node *build = find(top, "build");
     if (!build) {
@@ -182,6 +182,20 @@ Config parse_config(std::string_view text, const std::string &dir) {
     }
     if (const yaml::Node *v = find(build_map, "ctest")) {
         config.ctest = scalar(*v, "ctest");
+    }
+
+    if (const yaml::Node *target = find(top, "target")) {
+        const yaml::Mapping &map = mapping(*target, "target");
+        check_keys(*target, map, {"setup", "reset", "fetch", "teardown"});
+        const auto command = [&map](std::string_view key, std::string &into) {
+            if (const yaml::Node *v = find(map, key)) {
+                into = scalar(*v, key);
+            }
+        };
+        command("setup", config.target.setup);
+        command("reset", config.target.reset);
+        command("fetch", config.target.fetch);
+        command("teardown", config.target.teardown);
     }
 
     if (const yaml::Node *tests = find(top, "tests")) {

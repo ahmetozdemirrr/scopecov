@@ -49,3 +49,14 @@ add_test(NAME integration.conditions
         -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/conditions
         -P ${CMAKE_CURRENT_SOURCE_DIR}/conditions.cmake)
+
+# A target without a file system: gcov streams (GCC >= 12, here with conditions).
+add_test(NAME integration.remote
+    COMMAND ${CMAKE_COMMAND}
+        -DSCOPECOV=$<TARGET_FILE:scopecov>
+        -DGCC=${SCOPECOV_TEST_GCC}
+        -DGCOV=${SCOPECOV_TEST_GCOV}
+        -DTARGET=${PROJECT_SOURCE_DIR}/target
+        -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/remote
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/remote.cmake)

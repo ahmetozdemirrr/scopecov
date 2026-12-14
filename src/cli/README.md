@@ -12,4 +12,5 @@ planlanması (`plan.hpp`). Bu ikisi birim testlenebilsin diye kütüphanededir.
 **İlişki:** tüm modüllere bağımlı; ona kimse bağımlı değil. VS Code eklentisi
 çekirdeği bu ikili üzerinden çağırır.
 
-Durum: M2 — `run`, `list`, `report` komutları, `--version`, `--help`.
+Durum: M4 — `run`, `list`, `report` komutları, `--version`, `--help`;
+yapılandırmada `target` bölümü (komutlar collect'te çalışır).

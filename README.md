@@ -16,9 +16,11 @@ veren bir ön izleme aracıdır (`docs/limitations.md`).
 
 ## Durum
 
-Erken aşama. M3 tamam: testleri tek tek (ya da case case) koşturup her
+Erken aşama. M4 tamam: testleri tek tek (ya da case case) koşturup her
 satırı hangi testin kapsadığını gösterir; GCC ≥ 14 ile koşul (MC/DC)
-kapsamını ve eksik koşul çıktılarını da raporlar.
+kapsamını ve eksik koşul çıktılarını da raporlar. Dosya sistemi olmayan
+hedeflerde (kart, emülatör) veri konsol ya da başka bir kanal üzerinden gcov
+akışı olarak alınır (`target/README.md`).
 
 ```yaml
 # scopecov.yaml (ayrıntı: docs/config.md)
@@ -96,6 +98,21 @@ bir çıktıyı herhangi bir testin göstermesi yeter; GCC de `.gcda`
 dosyalarını böyle birleştirir. Masking MC/DC'nin sınırları:
 `docs/limitations.md`.
 
+### Uzak ve gömülü hedefler
+
+```yaml
+target:
+  setup: ./start-emulator.sh
+  reset: ./reset-target.sh
+  teardown: ./stop-emulator.sh
+tests:
+  - run: ./run-on-target.sh {test}   # hedef sonunda scopecov_dump_text çağırır
+    name: boot_test
+```
+
+Hedefe `target/scopecov_target.c` eklenir; ayrıntı `target/README.md` ve
+`docs/config.md`.
+
 ## Yol haritası (özet)
 
 | Aşama | İçerik |
@@ -103,7 +120,7 @@ dosyalarını böyle birleştirir. Masking MC/DC'nin sınırları:
 | M1 ✓ | Yerel gcov JSON okuma, kapsam filtresi, terminal raporu |
 | M2 ✓ | Test ve case başına kapsam, birleştirme, JSON raporu |
 | M3 ✓ | Koşul/MC/DC (GCC ≥ 14) |
-| M4 | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
+| M4 ✓ | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
 | M5 | HTML raporu, VS Code eklentisi |
 
 Ayrıntı: `docs/roadmap.md`. Kararlar: `docs/decisions/`.

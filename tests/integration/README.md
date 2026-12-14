@@ -16,4 +16,5 @@ Durum: M2 — `report.cmake`: `classify.c` derlenir, koşar, iki hedefin raporu
 denetlenir. `run.cmake`: `sign.c` doctest ile derlenir; `list` ve `run`
 (bütün koşum + case başına, `--lines`, `--json`, `--test`) denetlenir.
 `conditions.cmake` (GCC ≥ 14): `classify.c` ve `both.c` koşul kapsamı, test
-başına ve birleşik.
+başına ve birleşik. `remote.cmake`: `target/` yardımcısıyla gcov akışı
+(konsol, çekilen dosya, doğrudan `{out}`), hedef komutları ve sıfırlama.

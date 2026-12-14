@@ -23,6 +23,12 @@ gelen veriyi `.gcda` dizini ya da gcov akışı olarak kabul eder. scopecov,
 hedefe konacak küçük bir yardımcı C dosyası verir (akışı yazan ve sayaçları
 sıfırlayan iki fonksiyon); kullanıcı onu kendi kanalına bağlar.
 
+## Uygulama (M4)
+Akış scopecov'un kendi okuyucusuyla açılır (`src/collect/stream.cpp`):
+`gcov-tool merge-stream` GCC ≥ 13 ister ve `.gcda`'yı derleme ağacına yazar.
+Akış, testin veri dizinine `GCOV_PREFIX` düzeninde açılır; sonrası yerel
+testlerle aynıdır. Komut adaptörü: yapılandırmadaki `target` bölümü.
+
 ## Sonuçlar
 - Hiçbir hedefe, protokole ya da araca özel kod çekirdeğe girmez.
 - Test başına ayrım, kullanıcının "sıfırla" ve "çek" adımlarını test

@@ -12,6 +12,12 @@ build:
   gcov: gcov-14           # varsayılan: gcov (derleyiciyle aynı sürüm olmalı)
   ctest: ctest            # varsayılan: ctest
 
+target:                   # yalnızca uzak/gömülü hedef için (target/README.md)
+  setup: ./boot-emulator.sh          # ilk testten önce bir kez
+  reset: ./reset-board.sh            # her testten önce
+  fetch: ./fetch-log.sh {out}        # her testten sonra: veriyi {out}'a koy
+  teardown: ./stop-emulator.sh       # son testten sonra bir kez (hata olsa da)
+
 tests:                    # yoksa ya da boşsa: CTest'in bütün testleri
   - unit_tests            # kısa yazım: "- ctest: unit_tests"
   - ctest: parser_tests
@@ -44,6 +50,24 @@ case'lerini koşar.
 
 Bir test sıfırdan farklı kodla çıkarsa kapsamı yine sayılır; raporda çıkış
 kodu yazılır.
+
+## Uzak ve gömülü hedefler
+
+`target` komutları ve testlerin `run` satırları iki yer tutucu alabilir:
+`{out}` (testin veri dizini, mutlak) ve `{test}` (testin adı). Komutlar
+yapılandırma dosyasının dizininde çalışır; biri sıfırdan farklı çıkarsa koşum
+durur.
+
+Bir test bittikten (ve `fetch` çalıştıktan) sonra scopecov veriyi üç yerde
+arar:
+
+1. `{out}` altındaki `.gcda` dosyaları, `GCOV_PREFIX` düzeninde
+   (`{out}/<nesnenin mutlak yolu, kökü olmadan>`). Yerel testler böyle yazar.
+2. Testin konsol çıktısındaki gcov akışı blokları (`scopecov_dump_text`).
+3. `{out}` altındaki diğer dosyalar: ikili gcov akışı (`scopecov_dump`) ya
+   da akış blokları içeren bir metin (ör. çekilmiş bir seri port kaydı).
+
+Veri getirmeyen testin ilerleme satırında `(no coverage data)` yazar.
 
 ## Framework'ler
 

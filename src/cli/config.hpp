@@ -1,5 +1,6 @@
 #pragma once
 
+#include "collect/target.hpp"
 #include "discover/cases.hpp"
 #include "scope/target.hpp"
 
@@ -29,6 +30,7 @@ struct Config {
     std::string ctest = "ctest";
     std::vector<TestEntry> tests; // empty: every CTest test
     std::vector<Target> scope;
+    TargetCommands target;
     std::string root; // what relative scope paths start from
     unsigned jobs = 1;
     std::string work; // scratch directory, default <build_dir>/.scopecov
