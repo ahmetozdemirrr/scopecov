@@ -31,3 +31,15 @@ foreach(part IN LISTS expected)
         message(FATAL_ERROR "missing:\n${part}\nin report:\n${out}")
     endif()
 endforeach()
+
+# A source edited after the build: the report must say so (ADR 0009).
+execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 1.1)
+file(APPEND "${WORK}/classify.c" "/* edited */\n")
+run("${SCOPECOV}" report --build-dir "${WORK}" --gcov "${GCOV}" --root "${WORK}"
+    --target classify.c@classify --json report.json)
+string(FIND "${out}" "classify.c@classify\n  STALE: the source changed" found)
+file(READ "${WORK}/report.json" json)
+string(FIND "${json}" "\"stale\":true" found_json)
+if(found EQUAL -1 OR found_json EQUAL -1)
+    message(FATAL_ERROR "stale source not reported:\n${out}\n${json}")
+endif()

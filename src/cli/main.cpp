@@ -7,6 +7,7 @@
 #include "collect/target.hpp"
 #include "discover/notes.hpp"
 #include "parse/gcov_json.hpp"
+#include "report/html.hpp"
 #include "report/json.hpp"
 #include "report/terminal.hpp"
 #include "scope/target.hpp"
@@ -21,6 +22,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -31,10 +33,11 @@
 namespace {
 
 constexpr std::string_view usage = R"(Usage: scopecov [--version | --help]
-       scopecov run --config FILE [--test NAME]... [--jobs N] [--json FILE] [--lines]
+       scopecov run --config FILE [--test NAME]... [--jobs N] [--lines]
+                    [--json FILE] [--html FILE]
        scopecov list --config FILE
        scopecov report (--build-dir DIR | --gcov-json FILE) --target SPEC...
-                       [--gcov PATH] [--root DIR]
+                       [--gcov PATH] [--root DIR] [--json FILE] [--html FILE]
 
 Targeted gcov coverage for a chosen set of files, line ranges and functions.
 
@@ -49,8 +52,11 @@ Run options:
   --config FILE  The config (YAML, see docs/config.md)
   --test NAME    Run only this test, or the cases of this entry; repeatable
   --jobs N       Tests run at once (default: collect.jobs of the config, or 1)
-  --json FILE    Also write the report as JSON (docs/json-report.md)
   --lines        List every line of the scope with its count and tests
+
+Run and report options:
+  --json FILE    Also write the report as JSON (docs/json-report.md)
+  --html FILE    Also write the report as a single HTML page, with the source
 
 Report options:
   --build-dir DIR   Directory searched for .gcno/.gcda files (run gcov on them)
@@ -80,7 +86,54 @@ std::string read_file(const std::string &path) {
     return text.str();
 }
 
+namespace fs = std::filesystem;
+
+fs::path as_path(const std::string &utf8) {
+    return fs::path(std::u8string(utf8.begin(), utf8.end()));
+}
+
+std::string text_of(const fs::path &path) {
+    const std::u8string text = path.generic_u8string();
+    return {text.begin(), text.end()};
+}
+
+struct Outputs {
+    std::string json;
+    std::string html;
+    bool lines = false;
+};
+
+// The terminal report, and the JSON and HTML files asked for.
+void write_reports(const std::vector<scopecov::TargetCoverage> &targets,
+                   const std::vector<scopecov::TestRun> &runs, const Outputs &outputs) {
+    scopecov::write_terminal(std::cout, targets, runs, outputs.lines);
+    const auto write = [](const std::string &path, const auto &writer) {
+        if (path.empty()) {
+            return;
+        }
+        std::ofstream file(as_path(path), std::ios::binary);
+        writer(file);
+        if (!file) {
+            throw std::runtime_error("cannot write " + path);
+        }
+    };
+    write(outputs.json, [&](std::ostream &out) { scopecov::write_json(out, targets, runs); });
+    write(outputs.html, [&](std::ostream &out) {
+        scopecov::write_html(out, targets, runs, [](const std::string &path) {
+            std::ifstream source(as_path(path), std::ios::binary);
+            std::optional<std::string> text;
+            if (source) {
+                std::ostringstream all;
+                all << source.rdbuf();
+                text = all.str();
+            }
+            return text;
+        });
+    });
+}
+
 int report(const std::vector<std::string_view> &args) {
+    Outputs outputs;
     std::string build_dir;
     std::string gcov_json;
     std::string gcov = "gcov";
@@ -102,6 +155,10 @@ int report(const std::vector<std::string_view> &args) {
             gcov = value;
         } else if (option == "--root") {
             root = std::filesystem::absolute(value).generic_string();
+        } else if (option == "--json") {
+            outputs.json = value;
+        } else if (option == "--html") {
+            outputs.html = value;
         } else {
             throw UsageError("unknown option " + std::string(option));
         }
@@ -113,31 +170,21 @@ int report(const std::vector<std::string_view> &args) {
         throw UsageError("give at least one --target");
     }
 
-    std::string json;
+    scopecov::GcovOutput output;
     if (gcov_json.empty()) {
-        scopecov::GcovOutput output = scopecov::run_gcov(gcov, scopecov::find_notes(build_dir),
-                                                         scopecov::gcov_major_version(gcov) >= 14);
+        output = scopecov::run_gcov(gcov, scopecov::find_notes(build_dir),
+                                    scopecov::gcov_major_version(gcov) >= 14);
         for (const std::string &message : output.messages) {
             std::cerr << "gcov: " << message << '\n';
         }
-        json = std::move(output.json);
     } else {
-        json = read_file(gcov_json);
+        output.json = read_file(gcov_json);
     }
-    const auto files = scopecov::merge(scopecov::parse_gcov_json(json));
-    scopecov::write_terminal(std::cout, scopecov::select(files, targets, root));
+    const auto files = scopecov::merge(scopecov::parse_gcov_json(output.json));
+    auto selected = scopecov::select(files, targets, root);
+    scopecov::mark_stale(selected, output.stale_sources);
+    write_reports(selected, {}, outputs);
     return 0;
-}
-
-namespace fs = std::filesystem;
-
-fs::path as_path(const std::string &utf8) {
-    return fs::path(std::u8string(utf8.begin(), utf8.end()));
-}
-
-std::string text_of(const fs::path &path) {
-    const std::u8string text = path.generic_u8string();
-    return {text.begin(), text.end()};
 }
 
 scopecov::Config load_config(const std::string &path) {
@@ -185,16 +232,17 @@ std::vector<scopecov::TargetCoverage> coverage_of(const scopecov::Config &config
         return scopecov::select({}, config.scope, config.root);
     }
     const scopecov::GcovOutput output = scopecov::run_gcov(config.gcov, notes, conditions);
-    return scopecov::select(scopecov::merge(scopecov::parse_gcov_json(output.json)), config.scope,
-                            config.root);
+    auto targets = scopecov::select(scopecov::merge(scopecov::parse_gcov_json(output.json)),
+                                    config.scope, config.root);
+    scopecov::mark_stale(targets, output.stale_sources);
+    return targets;
 }
 
 struct RunOptions {
     std::string config;
     std::vector<std::string> tests;
     unsigned jobs = 0;
-    std::string json;
-    bool lines = false;
+    Outputs outputs;
 };
 
 RunOptions run_options(const std::vector<std::string_view> &args, bool list) {
@@ -202,7 +250,7 @@ RunOptions run_options(const std::vector<std::string_view> &args, bool list) {
     for (std::size_t i = 0; i < args.size(); ++i) {
         const std::string_view option = args[i];
         if (option == "--lines" && !list) {
-            options.lines = true;
+            options.outputs.lines = true;
             continue;
         }
         if (i + 1 == args.size()) {
@@ -220,7 +268,9 @@ RunOptions run_options(const std::vector<std::string_view> &args, bool list) {
                 throw UsageError("--jobs needs a positive number");
             }
         } else if (option == "--json" && !list) {
-            options.json = value;
+            options.outputs.json = value;
+        } else if (option == "--html" && !list) {
+            options.outputs.html = value;
         } else {
             throw UsageError("unknown option " + std::string(option));
         }
@@ -301,15 +351,7 @@ int run_command(const std::vector<std::string_view> &args) {
         }
     }
 
-    const auto targets = scopecov::combine(baseline, runs);
-    scopecov::write_terminal(std::cout, targets, runs, options.lines);
-    if (!options.json.empty()) {
-        std::ofstream file(as_path(options.json), std::ios::binary);
-        scopecov::write_json(file, targets, runs);
-        if (!file) {
-            throw std::runtime_error("cannot write " + options.json);
-        }
-    }
+    write_reports(scopecov::combine(baseline, runs), runs, options.outputs);
     return 0;
 }
 

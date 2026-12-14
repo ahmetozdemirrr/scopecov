@@ -10,6 +10,9 @@ namespace scopecov {
 struct GcovOutput {
     std::string json;                  // one JSON document per line
     std::vector<std::string> messages; // what gcov printed besides
+    // Sources changed since they were compiled, as gcov names them (relative
+    // to the compile directory, or absolute): their lines no longer match.
+    std::vector<std::string> stale_sources;
 };
 
 // Runs gcov (with branch counts, JSON to stdout) on the given .gcno files; an

@@ -20,9 +20,13 @@ void split_output(std::string_view output, GcovOutput &result) {
         if (line.ends_with('\r')) {
             line.remove_suffix(1);
         }
+        constexpr std::string_view newer = ":source file is newer than notes file";
         if (line.starts_with('{')) {
             result.json.append(line).push_back('\n');
-        } else if (!line.empty() && !line.ends_with("assuming not executed")) {
+        } else if (const std::size_t at = line.find(newer); at != std::string_view::npos) {
+            result.stale_sources.emplace_back(line.substr(0, at));
+        } else if (!line.empty() && !line.ends_with("assuming not executed") &&
+                   !line.starts_with("(the message is displayed only once")) {
             result.messages.emplace_back(line);
         }
         output.remove_prefix(end == std::string_view::npos ? output.size() : end + 1);

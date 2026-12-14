@@ -28,4 +28,9 @@ Target parse_target(std::string_view spec);
 std::vector<TargetCoverage> select(const std::vector<FileCoverage> &files,
                                    const std::vector<Target> &targets, std::string_view root);
 
+// Marks stale the targets whose file is one of sources (as gcov names them:
+// absolute, or relative to an unknown compile directory, so matched as a
+// trailing part of the path).
+void mark_stale(std::vector<TargetCoverage> &targets, const std::vector<std::string> &sources);
+
 } // namespace scopecov

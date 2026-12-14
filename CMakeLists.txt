@@ -29,6 +29,8 @@ add_library(scopecov_core STATIC
     src/aggregate/summary.cpp
     src/report/terminal.cpp
     src/report/json.cpp
+    src/report/html.cpp
+    src/report/format.cpp
     src/discover/notes.cpp
     src/discover/ctest.cpp
     src/discover/cases.cpp

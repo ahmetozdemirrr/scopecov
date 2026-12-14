@@ -57,7 +57,8 @@ void write_target(std::ostream &out, const TargetCoverage &target) {
     const FileCoverage &file = target.file;
     const Summary summary = summarize(file);
     out << R"({"label":)" << quoted(target.label) << R"(,"path":)" << quoted(file.path)
-        << R"(,"has_data":)" << (target.has_data ? "true" : "false") << R"(,"summary":{"lines":)"
+        << R"(,"has_data":)" << (target.has_data ? "true" : "false") << R"(,"stale":)"
+        << (target.stale ? "true" : "false") << R"(,"summary":{"lines":)"
         << ratio(summary.lines) << R"(,"branches":)" << ratio(summary.branches)
         << R"(,"functions":)" << ratio(summary.functions) << R"(,"conditions":)"
         << ratio(summary.conditions) << R"(},"lines":)";

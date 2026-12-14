@@ -10,7 +10,8 @@ add_executable(scopecov_unit
     discover_test.cpp
     runs_test.cpp
     conditions_test.cpp
-    stream_test.cpp)
+    stream_test.cpp
+    html_test.cpp)
 target_link_libraries(scopecov_unit PRIVATE scopecov_core)
 target_include_directories(scopecov_unit SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/tests/third_party)
 

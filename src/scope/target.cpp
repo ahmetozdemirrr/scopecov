@@ -129,4 +129,26 @@ std::vector<TargetCoverage> select(const std::vector<FileCoverage> &files,
     return result;
 }
 
+void mark_stale(std::vector<TargetCoverage> &targets, const std::vector<std::string> &sources) {
+    for (TargetCoverage &target : targets) {
+        const std::string &path = target.file.path;
+        for (std::string source : sources) {
+            std::ranges::replace(source, '\\', '/');
+            while (source.starts_with("./")) {
+                source.erase(0, 2);
+            }
+            if (source.empty() || source.size() > path.size()) {
+                continue;
+            }
+            const std::string tail = path.substr(path.size() - source.size());
+            const bool boundary = source.size() == path.size() ||
+                                  path[path.size() - source.size() - 1] == '/' ||
+                                  source.front() == '/';
+            if (boundary && same_path(tail, source)) {
+                target.stale = true;
+            }
+        }
+    }
+}
+
 } // namespace scopecov

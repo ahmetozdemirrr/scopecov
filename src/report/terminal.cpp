@@ -2,6 +2,7 @@
 
 #include "aggregate/merge.hpp"
 #include "aggregate/summary.hpp"
+#include "report/format.hpp"
 
 #include <algorithm>
 #include <format>
@@ -12,12 +13,8 @@ namespace scopecov {
 namespace {
 
 void write_ratio(std::ostream &out, std::string_view name, const Ratio &ratio) {
-    const std::string percent =
-        ratio.total == 0 ? "-"
-                         : std::format("{:.1f}%", static_cast<double>(ratio.covered) * 100.0 /
-                                                      static_cast<double>(ratio.total));
     out << std::format("  {:<10}{:>12}{:>8}\n", name,
-                       std::format("{}/{}", ratio.covered, ratio.total), percent);
+                       std::format("{}/{}", ratio.covered, ratio.total), percent(ratio));
 }
 
 void write_summary(std::ostream &out, const Summary &summary) {
@@ -27,25 +24,6 @@ void write_summary(std::ostream &out, const Summary &summary) {
     if (summary.conditions.total > 0) {
         write_ratio(out, "conditions", summary.conditions);
     }
-}
-
-// "#0 false, #1 true/false": the outcomes of a decision not covered.
-std::string missing_outcomes(const Condition &decision) {
-    std::vector<unsigned> conditions = decision.not_true;
-    conditions.insert(conditions.end(), decision.not_false.begin(), decision.not_false.end());
-    std::ranges::sort(conditions);
-    const auto [last, end] = std::ranges::unique(conditions);
-    conditions.erase(last, end);
-    std::string text;
-    for (const unsigned c : conditions) {
-        const bool t = std::ranges::binary_search(decision.not_true, c);
-        const bool f = std::ranges::binary_search(decision.not_false, c);
-        text += std::format("{}#{} {}", text.empty() ? "" : ", ", c,
-                            t && f ? "true/false"
-                            : t    ? "true"
-                                   : "false");
-    }
-    return text;
 }
 
 // Each line with condition outcomes not covered, and which.
@@ -148,6 +126,10 @@ void write_terminal(std::ostream &out, const std::vector<TargetCoverage> &target
             out << "  no coverage data: no instrumented object compiled " << target.file.path
                 << "\n\n";
             continue;
+        }
+        if (target.stale) {
+            out << "  STALE: the source changed after it was compiled; rebuild, the lines below "
+                   "may not match\n";
         }
         write_summary(out, summarize(target.file));
         if (const std::string lines = uncovered(target.file); !lines.empty()) {

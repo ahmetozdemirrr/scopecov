@@ -56,6 +56,7 @@ struct TargetCoverage {
     std::string label;
     bool has_data = false;
     FileCoverage file;
+    bool stale = false; // the source changed after it was compiled: lines may not match
 };
 
 // One test (or test case) run in isolation, and what it covered of each target.

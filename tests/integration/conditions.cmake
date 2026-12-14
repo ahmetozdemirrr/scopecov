@@ -58,3 +58,9 @@ expect("${out}"
 
 run("${SCOPECOV}" run --config scopecov.yaml --test "cases/true true" --test "cases/false true")
 expect("${out}" "  conditions         3/4   75.0%\n" "    line 3: #1 false\n")
+
+run("${SCOPECOV}" run --config scopecov.yaml --test "cases/true true" --html report.html)
+file(READ "${WORK}/report.html" html)
+expect("${html}"
+    "<tr class=\"part\" title=\"executed 1 times; branches 2/4; conditions not covered: #0 false, #1 false; tests: cases/true true\"><td class=\"n\">3</td>"
+    "<td class=\"code\">    if (a &amp;&amp; b)</td>")
