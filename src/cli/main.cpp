@@ -114,7 +114,8 @@ int report(const std::vector<std::string_view> &args) {
 
     std::string json;
     if (gcov_json.empty()) {
-        scopecov::GcovOutput output = scopecov::run_gcov(gcov, scopecov::find_notes(build_dir));
+        scopecov::GcovOutput output = scopecov::run_gcov(gcov, scopecov::find_notes(build_dir),
+                                                         scopecov::gcov_major_version(gcov) >= 14);
         for (const std::string &message : output.messages) {
             std::cerr << "gcov: " << message << '\n';
         }
@@ -170,12 +171,12 @@ std::vector<scopecov::PlannedTest> planned(const scopecov::Config &config, const
 }
 
 // The scope's coverage from the given .gcno files and the .gcda beside them.
-std::vector<scopecov::TargetCoverage> coverage_of(const scopecov::Config &config,
+std::vector<scopecov::TargetCoverage> coverage_of(const scopecov::Config &config, bool conditions,
                                                   const std::vector<fs::path> &notes) {
     if (notes.empty()) {
         return scopecov::select({}, config.scope, config.root);
     }
-    const scopecov::GcovOutput output = scopecov::run_gcov(config.gcov, notes);
+    const scopecov::GcovOutput output = scopecov::run_gcov(config.gcov, notes, conditions);
     return scopecov::select(scopecov::merge(scopecov::parse_gcov_json(output.json)), config.scope,
                             config.root);
 }
@@ -235,6 +236,8 @@ int list_command(const std::vector<std::string_view> &args) {
 int run_command(const std::vector<std::string_view> &args) {
     const RunOptions options = run_options(args, false);
     const scopecov::Config config = load_config(options.config);
+    // Condition coverage needs gcov >= 14 (-g); older gcov rejects the option.
+    const bool conditions = scopecov::gcov_major_version(config.gcov) >= 14;
     const WorkDir work_dir(config.work);
     const fs::path &work = work_dir.path();
     const auto notes = scopecov::find_notes(config.build_dir);
@@ -245,7 +248,8 @@ int run_command(const std::vector<std::string_view> &args) {
     const auto tests = scopecov::filter_tests(planned(config, work_dir), options.tests);
 
     // Every line of the scope, with no counts.
-    const auto baseline = coverage_of(config, scopecov::mirror_notes(notes, work / "none", false));
+    const auto baseline =
+        coverage_of(config, conditions, scopecov::mirror_notes(notes, work / "none", false));
 
     std::vector<scopecov::TestRun> runs(tests.size());
     std::vector<std::string> failures(tests.size());
@@ -258,7 +262,8 @@ int run_command(const std::vector<std::string_view> &args) {
             runs[i].name = tests[i].name;
             try {
                 runs[i].status = scopecov::run_with_prefix(tests[i].command, prefix).status;
-                runs[i].targets = coverage_of(config, scopecov::mirror_notes(notes, prefix, true));
+                runs[i].targets =
+                    coverage_of(config, conditions, scopecov::mirror_notes(notes, prefix, true));
             } catch (const std::exception &error) {
                 failures[i] = error.what();
             }

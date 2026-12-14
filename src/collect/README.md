@@ -18,5 +18,5 @@ keşfi (discover).
 
 **İlişki:** yalnızca support'a bağımlı. cli buna bağımlı.
 
-Durum: M2 — `gcov.hpp` (gcov'u çalıştırır), `run.hpp` (`GCOV_PREFIX` ile
+Durum: M3 — `gcov.hpp` (gcov'u çalıştırır; sürümü ≥ 14 ise `--conditions`), `run.hpp` (`GCOV_PREFIX` ile
 koşum, `.gcno` kopyalarını `.gcda`'ların yanına koyma); `command` M4.

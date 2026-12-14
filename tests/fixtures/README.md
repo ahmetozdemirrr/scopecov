@@ -12,4 +12,5 @@ inline fonksiyon, birden çok dosya.
 **İlişki:** `integration/` testleri bunları kullanır.
 
 Durum: M2 — `classify.c` (kısa devreli koşul, hiç çağrılmayan fonksiyon),
-`sign.c` + `sign_test.cpp` (iki doctest case'i; case başına kapsam).
+`sign.c` + `sign_test.cpp` (iki doctest case'i; case başına kapsam),
+`both.c` + `both_test.cpp` (`a && b`; MC/DC ancak üç case birlikte tamam).

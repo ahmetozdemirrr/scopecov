@@ -11,5 +11,6 @@ satır/dal/MC/DC özet sayıları.
 **İlişki:** yalnızca core'a bağımlı. report ve cli buna bağımlı.
 
 Durum: M2 — `merge.hpp` (aynı dosyanın girdilerini toplar), `summary.hpp`,
-`runs.hpp` (test koşumlarını birleştirir, satır başına testleri tutar). Fark
+`runs.hpp` (test koşumlarını birleştirir, satır başına testleri tutar).
+Koşul çıktıları birleşirken birleşim alınır (`add_counts`). Fark
 M2.1.

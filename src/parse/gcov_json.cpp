@@ -3,6 +3,8 @@
 #include "core/path.hpp"
 #include "support/json.hpp"
 
+#include <algorithm>
+
 namespace scopecov {
 
 namespace {
@@ -11,12 +13,34 @@ unsigned line_number(const json::Value &value) {
     return static_cast<unsigned>(json::as_uint(value));
 }
 
+std::vector<unsigned> indices(const json::Value &value) {
+    std::vector<unsigned> result;
+    for (const json::Value &index : json::as_array(value)) {
+        result.push_back(line_number(index));
+    }
+    std::ranges::sort(result);
+    return result;
+}
+
+// gcov -g: {"count": outcomes, "covered": n, "not_covered_true": [..],
+// "not_covered_false": [..]}.
+Condition to_condition(const json::Value &value) {
+    return {static_cast<unsigned>(json::as_uint(json::at(value, "count"))),
+            indices(json::at(value, "not_covered_true")),
+            indices(json::at(value, "not_covered_false"))};
+}
+
 Line to_line(const json::Value &value) {
     Line line{
         line_number(json::at(value, "line_number")), json::as_uint(json::at(value, "count")), {}};
     if (const json::Value *branches = json::find(value, "branches")) {
         for (const json::Value &branch : json::as_array(*branches)) {
             line.branches.push_back(json::as_uint(json::at(branch, "count")));
+        }
+    }
+    if (const json::Value *conditions = json::find(value, "conditions")) {
+        for (const json::Value &condition : json::as_array(*conditions)) {
+            line.conditions.push_back(to_condition(condition));
         }
     }
     return line;

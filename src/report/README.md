@@ -10,5 +10,5 @@ HTML.
 
 **İlişki:** core ve aggregate'e bağımlı. cli buna bağımlı.
 
-Durum: M2 — `terminal.hpp` (testler ve `--lines` dökümü dahil), `json.hpp`
+Durum: M3 — `terminal.hpp` (testler, `--lines` dökümü, eksik koşul çıktıları), `json.hpp`
 (`docs/json-report.md`); HTML M5.

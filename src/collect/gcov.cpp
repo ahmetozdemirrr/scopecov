@@ -2,6 +2,7 @@
 
 #include "support/process.hpp"
 
+#include <charconv>
 #include <stdexcept>
 #include <string_view>
 
@@ -30,9 +31,30 @@ void split_output(std::string_view output, GcovOutput &result) {
 
 } // namespace
 
-GcovOutput run_gcov(const std::string &gcov, const std::vector<std::filesystem::path> &notes) {
+unsigned gcov_major_version(const std::string &gcov) {
+    const Output output = run({quote(gcov) + " --version", {}, {}});
+    return output.status == 0 ? parse_gcov_version(output.text) : 0;
+}
+
+unsigned parse_gcov_version(std::string_view text) {
+    // "gcov (Ubuntu 14.2.0-4ubuntu2) 14.2.0": the last word of the first line.
+    std::string_view first = text.substr(0, text.find('\n'));
+    while (!first.empty() && (first.back() == '\r' || first.back() == ' ')) {
+        first.remove_suffix(1);
+    }
+    const std::string_view version = first.substr(first.rfind(' ') + 1);
+    unsigned major = 0;
+    const auto [end, error] =
+        std::from_chars(version.data(), version.data() + version.size(), major);
+    return error == std::errc() && end != version.data() + version.size() && *end == '.' ? major
+                                                                                         : 0;
+}
+
+GcovOutput run_gcov(const std::string &gcov, const std::vector<std::filesystem::path> &notes,
+                    bool conditions) {
     GcovOutput result;
-    const std::string base = quote(gcov) + " --branch-probabilities --json-format --stdout";
+    const std::string base = quote(gcov) + " --branch-probabilities --json-format --stdout" +
+                             (conditions ? " --conditions" : "");
     Command command{base, {}, {}};
     const auto flush = [&] {
         const Output output = run(command);

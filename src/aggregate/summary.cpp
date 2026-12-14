@@ -26,6 +26,10 @@ Summary summarize(const FileCoverage &file) {
         for (const Count branch : line.branches) {
             count(summary.branches, branch);
         }
+        for (const Condition &decision : line.conditions) {
+            summary.conditions.covered += decision.covered();
+            summary.conditions.total += decision.outcomes;
+        }
     }
     for (const Function &function : file.functions) {
         count(summary.functions, function.count);
@@ -37,6 +41,7 @@ Summary &operator+=(Summary &into, const Summary &other) {
     into.lines += other.lines;
     into.branches += other.branches;
     into.functions += other.functions;
+    into.conditions += other.conditions;
     return into;
 }
 

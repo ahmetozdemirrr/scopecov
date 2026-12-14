@@ -13,6 +13,7 @@ struct Summary {
     Ratio lines;
     Ratio branches;
     Ratio functions;
+    Ratio conditions; // condition outcomes (MC/DC); 0/0 without -fcondition-coverage
 };
 
 Summary summarize(const FileCoverage &file);

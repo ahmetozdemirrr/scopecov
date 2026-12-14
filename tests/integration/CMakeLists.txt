@@ -33,3 +33,19 @@ add_test(NAME integration.run
         -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/run
         -P ${CMAKE_CURRENT_SOURCE_DIR}/run.cmake)
+
+# Condition coverage (-fcondition-coverage) needs GCC 14.
+if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 14)
+    message(STATUS "scopecov: GCC < 14, condition coverage test skipped")
+    return()
+endif()
+add_test(NAME integration.conditions
+    COMMAND ${CMAKE_COMMAND}
+        -DSCOPECOV=$<TARGET_FILE:scopecov>
+        -DGCC=${SCOPECOV_TEST_GCC}
+        -DGXX=${CMAKE_CXX_COMPILER}
+        -DGCOV=${SCOPECOV_TEST_GCOV}
+        -DDOCTEST=${PROJECT_SOURCE_DIR}/tests/third_party
+        -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/conditions
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/conditions.cmake)

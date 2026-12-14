@@ -16,8 +16,9 @@ veren bir ön izleme aracıdır (`docs/limitations.md`).
 
 ## Durum
 
-Erken aşama. M2 tamam: testleri tek tek (ya da case case) koşturup her
-satırı hangi testin kapsadığını gösterir.
+Erken aşama. M3 tamam: testleri tek tek (ya da case case) koşturup her
+satırı hangi testin kapsadığını gösterir; GCC ≥ 14 ile koşul (MC/DC)
+kapsamını ve eksik koşul çıktılarını da raporlar.
 
 ```yaml
 # scopecov.yaml (ayrıntı: docs/config.md)
@@ -73,13 +74,35 @@ src/parser.c:120-188
 Hedef `DOSYA[:ARALIKLAR][@FONKSİYONLAR]` biçimindedir; yalnızca dosya, bütün
 dosyadır. Ayrıntı: `scopecov --help`.
 
+### Koşul (MC/DC) kapsamı
+
+Kaynaklar `--coverage -fcondition-coverage -O0` ile derlenirse (GCC ≥ 14)
+rapora koşul satırı ve eksik çıktılar eklenir; gcov 14'ten eskiyse bu kısım
+sessizce atlanır:
+
+```
+src/both.c
+  conditions         3/4   75.0%
+  conditions not covered
+    line 3: #1 false
+  tests
+    unit/true true                       3/4 lines  2/4 conditions
+    unit/false true                      3/4 lines  1/4 conditions
+```
+
+`#1 false`: karardaki 1 numaralı (0'dan sayılır) koşulun yanlış değerinin
+kararı tek başına belirlediği hiç gösterilmedi. Testlerin kapsamı birleşirken
+bir çıktıyı herhangi bir testin göstermesi yeter; GCC de `.gcda`
+dosyalarını böyle birleştirir. Masking MC/DC'nin sınırları:
+`docs/limitations.md`.
+
 ## Yol haritası (özet)
 
 | Aşama | İçerik |
 |---|---|
-| M1 | Yerel gcov JSON okuma, kapsam filtresi, terminal raporu |
-| M2 | Test ve case başına kapsam, birleştirme, JSON raporu |
-| M3 | Koşul/MC/DC (GCC ≥ 14) |
+| M1 ✓ | Yerel gcov JSON okuma, kapsam filtresi, terminal raporu |
+| M2 ✓ | Test ve case başına kapsam, birleştirme, JSON raporu |
+| M3 ✓ | Koşul/MC/DC (GCC ≥ 14) |
 | M4 | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
 | M5 | HTML raporu, VS Code eklentisi |
 

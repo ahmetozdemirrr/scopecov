@@ -59,10 +59,20 @@ void write_target(std::ostream &out, const TargetCoverage &target) {
     out << R"({"label":)" << quoted(target.label) << R"(,"path":)" << quoted(file.path)
         << R"(,"has_data":)" << (target.has_data ? "true" : "false") << R"(,"summary":{"lines":)"
         << ratio(summary.lines) << R"(,"branches":)" << ratio(summary.branches)
-        << R"(,"functions":)" << ratio(summary.functions) << R"(},"lines":)";
+        << R"(,"functions":)" << ratio(summary.functions) << R"(,"conditions":)"
+        << ratio(summary.conditions) << R"(},"lines":)";
     list(out, file.lines, [&out](const Line &line) {
         out << R"({"line":)" << line.number << R"(,"count":)" << line.count << R"(,"branches":)";
         list(out, line.branches, [&out](Count count) { out << count; });
+        out << R"(,"conditions":)";
+        list(out, line.conditions, [&out](const Condition &decision) {
+            out << R"({"outcomes":)" << decision.outcomes << R"(,"covered":)" << decision.covered()
+                << R"(,"not_true":)";
+            list(out, decision.not_true, [&out](unsigned c) { out << c; });
+            out << R"(,"not_false":)";
+            list(out, decision.not_false, [&out](unsigned c) { out << c; });
+            out << '}';
+        });
         out << R"(,"tests":)";
         list(out, line.tests, [&out](unsigned test) { out << test; });
         out << '}';

@@ -1,5 +1,7 @@
 #include "aggregate/runs.hpp"
 
+#include "aggregate/merge.hpp"
+
 #include <algorithm>
 
 namespace scopecov {
@@ -12,11 +14,7 @@ void add(FileCoverage &into, const FileCoverage &run, unsigned index) {
         if (it == into.lines.end() || it->number != line.number) {
             continue; // not in the baseline: outside the target
         }
-        it->count += line.count;
-        it->branches.resize(std::max(it->branches.size(), line.branches.size()));
-        for (std::size_t i = 0; i < line.branches.size(); ++i) {
-            it->branches[i] += line.branches[i];
-        }
+        add_counts(*it, line);
         if (line.count > 0) {
             it->tests.push_back(index);
         }

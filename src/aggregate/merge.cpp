@@ -3,24 +3,24 @@
 #include "core/path.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 
 namespace scopecov {
 
 namespace {
 
+// The outcomes neither side left uncovered.
+std::vector<unsigned> both(const std::vector<unsigned> &a, const std::vector<unsigned> &b) {
+    std::vector<unsigned> result;
+    std::ranges::set_intersection(a, b, std::back_inserter(result));
+    return result;
+}
+
 void add_line(std::map<unsigned, Line> &lines, const Line &line) {
     auto [it, inserted] = lines.try_emplace(line.number, line);
-    if (inserted) {
-        return;
-    }
-    Line &into = it->second;
-    into.count += line.count;
-    if (into.branches.size() < line.branches.size()) {
-        into.branches.resize(line.branches.size());
-    }
-    for (std::size_t i = 0; i < line.branches.size(); ++i) {
-        into.branches[i] += line.branches[i];
+    if (!inserted) {
+        add_counts(it->second, line);
     }
 }
 
@@ -36,6 +36,29 @@ void add_function(std::vector<Function> &functions, const Function &function) {
 }
 
 } // namespace
+
+void add_counts(Line &into, const Line &from) {
+    into.count += from.count;
+    if (into.branches.size() < from.branches.size()) {
+        into.branches.resize(from.branches.size());
+    }
+    for (std::size_t i = 0; i < from.branches.size(); ++i) {
+        into.branches[i] += from.branches[i];
+    }
+    // An outcome covered by either side is covered, as when gcc merges .gcda
+    // files (it ORs the condition bitmaps).
+    for (std::size_t i = 0; i < from.conditions.size(); ++i) {
+        if (i == into.conditions.size()) {
+            into.conditions.push_back(from.conditions[i]);
+            continue;
+        }
+        Condition &decision = into.conditions[i];
+        if (decision.outcomes == from.conditions[i].outcomes) {
+            decision.not_true = both(decision.not_true, from.conditions[i].not_true);
+            decision.not_false = both(decision.not_false, from.conditions[i].not_false);
+        }
+    }
+}
 
 std::vector<FileCoverage> merge(const std::vector<FileCoverage> &files) {
     std::vector<FileCoverage> merged;

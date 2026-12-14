@@ -15,11 +15,26 @@ struct LineRange {
     bool contains(unsigned line) const { return first <= line && line <= last; }
 };
 
+// One decision of a line, compiled with -fcondition-coverage (GCC >= 14):
+// each condition has two outcomes, covered once it is shown to decide the
+// decision on its own (masking MC/DC). not_true and not_false list, sorted,
+// the conditions (0-based) whose true or false outcome is not covered.
+struct Condition {
+    unsigned outcomes = 0;
+    std::vector<unsigned> not_true;
+    std::vector<unsigned> not_false;
+
+    unsigned covered() const {
+        return outcomes - static_cast<unsigned>(not_true.size() + not_false.size());
+    }
+};
+
 struct Line {
     unsigned number = 0;
     Count count = 0;
-    std::vector<Count> branches; // execution count of each branch arc
-    std::vector<unsigned> tests; // indices of the test runs that executed the line
+    std::vector<Count> branches;       // execution count of each branch arc
+    std::vector<Condition> conditions; // one per decision; empty without condition coverage
+    std::vector<unsigned> tests;       // indices of the test runs that executed the line
 };
 
 struct Function {

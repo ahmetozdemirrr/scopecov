@@ -11,5 +11,5 @@ biçim sürümü denetimi.
 **İlişki:** core ve support'a bağımlı. cli buna bağımlı.
 
 Durum: M1 — `gcov_json.hpp` (satır, dal,
-fonksiyon; koşullar M3), `gcov --stdout --json-format`
+fonksiyon, `gcov -g` ile koşullar), `gcov --stdout --json-format`
 (`docs/decisions/0002`).

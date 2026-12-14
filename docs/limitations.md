@@ -20,6 +20,12 @@ etkisi, kısa devre ile maskelenen diğer koşullar dikkate alınarak gösterili
 *Unique-cause* MC/DC isteyen bir hedef için bu sonuç daha gevşektir. GCC bir
 karardaki koşul sayısını da sınırlar (64); daha fazlası ölçülmez.
 
+Test başına raporda bir testin gösterdiği çıktılar o testin kendi
+koşumundandır. Birleşik sonuç, testlerin gösterdiği çıktıların birleşimidir;
+GCC'nin `.gcda` birleştirmesiyle aynıdır, ama "iki testin birlikte gösterdiği"
+bir bağımsızlık çifti anlamına gelmez: masking MC/DC her çıktıyı tek bir
+yürütmede gösterir.
+
 ## Optimizasyon
 
 - `-O0` dışında satırlar birleşir, kod taşınır, satır içi (inline) fonksiyon
