@@ -1,3 +1,5 @@
+<img src="extensions/vscode/images/icon.png" alt="" width="96" align="right">
+
 # scopecov
 
 scopecov, gcov verisiyle **hedefli** kapsam analizi yapar. Kaynak
