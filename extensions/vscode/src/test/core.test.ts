@@ -5,11 +5,14 @@ import {
     addScopeEntry,
     countsOf,
     filesOf,
+    lineMap,
     lineSpec,
     outcomesOf,
     parseList,
     relativeTo,
     selectTests,
+    shiftRange,
+    shiftScope,
     testTree,
 } from '../core';
 
@@ -145,4 +148,98 @@ test('lineSpec and relativeTo', () => {
     assert.equal(relativeTo('C:\\p', 'c:\\P\\src\\a.c', true), 'src/a.c');
     assert.equal(relativeTo('/p', '/P/src/a.c', false), undefined);
     assert.equal(relativeTo('/p', '/pp/a.c', false), undefined);
+});
+
+test('lineMap: inserted, deleted and changed lines', () => {
+    assert.deepEqual(lineMap(['a', 'b', 'c'], ['x', 'a', 'b', 'c']), [1, 2, 3]);
+    assert.deepEqual(lineMap(['a', 'b', 'c', 'd'], ['a', 'd']), [0, -1, -1, 1]);
+    assert.deepEqual(lineMap(['a', 'b', 'c', 'd'], ['a', 'B', 'c', 'n', 'd']), [0, -1, 2, 4]);
+    // Too large to compare: the middle counts as changed, head and tail stay.
+    assert.deepEqual(lineMap(['a', 'b', 'c', 'd'], ['a', 'c', 'b', 'd'], 1), [0, -1, -1, 3]);
+});
+
+test('shiftRange: span of the lines kept', () => {
+    const map = lineMap(['1', '2', '3', '4', '5'], ['0', '1', '3', '4', 'n', '5']);
+    assert.deepEqual(shiftRange(1, 2, map, 1), [2, 2]);
+    assert.deepEqual(shiftRange(3, 5, map, 1), [3, 6]);
+    assert.equal(shiftRange(2, 2, map, 1), undefined);
+    assert.deepEqual(shiftRange(7, 8, map, 1), [8, 9]); // past the old end
+});
+
+const insertTwo = lineMap(
+    ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'],
+    ['n', 'n', 'l1', 'l2', 'l3', 'l4', 'l5', 'l6'],
+);
+
+test('shiftScope: string entries, quoted, with functions and comments', () => {
+    const text = [
+        'build:',
+        '  dir: build',
+        'scope:',
+        '  - src/a.c:2-3,5 # keep this',
+        '  - "src/a.c:1@f"',
+        '  - src/b.c:2-3',
+        '  - src/a.c',
+        '  - ./src/../src/a.c:4',
+        'collect:',
+        '  jobs: 2',
+        '',
+    ].join('\r\n');
+    const shifted = shiftScope(text, 'C:/proj', 'c:\\proj\\src\\A.c', insertTwo, 2, true);
+    assert.deepEqual(shifted.lost, []);
+    assert.equal(
+        shifted.text,
+        [
+            'build:',
+            '  dir: build',
+            'scope:',
+            '  - src/a.c:4-5,7 # keep this',
+            '  - "src/a.c:3@f"',
+            '  - src/b.c:2-3',
+            '  - src/a.c',
+            '  - ./src/../src/a.c:6',
+            'collect:',
+            '  jobs: 2',
+            '',
+        ].join('\r\n'),
+    );
+    assert.equal(shifted.moved[0], 'src/a.c:2-3,5 -> src/a.c:4-5,7');
+    // Case matters off Windows.
+    assert.deepEqual(shiftScope(text, '/proj', '/proj/src/A.c', insertTwo, 2, false).moved, []);
+});
+
+test('shiftScope: mappings, flow lists and deleted lines', () => {
+    const text = [
+        'scope:',
+        '  - file: src/a.c',
+        '    lines: [2-3, 5]   # two',
+        '    functions: [f]',
+        '  - lines:',
+        '      - 1',
+        '      - 6',
+        '    file: src/a.c',
+        'tests: []',
+    ].join('\n');
+    const shifted = shiftScope(text, '/proj', '/proj/src/a.c', insertTwo, 2, false);
+    assert.equal(
+        shifted.text,
+        [
+            'scope:',
+            '  - file: src/a.c',
+            '    lines: [4-5, 7]   # two',
+            '    functions: [f]',
+            '  - lines:',
+            '      - 3',
+            '      - 8',
+            '    file: src/a.c',
+            'tests: []',
+        ].join('\n'),
+    );
+    const flow = shiftScope('scope: [src/a.c:2, "src/a.c:3,5"] # x\n', '/proj', '/proj/src/a.c', insertTwo, 2, false);
+    assert.equal(flow.text, 'scope: [src/a.c:4, "src/a.c:5,7"] # x\n');
+    // Line 2 deleted: that entry is left as it was and reported.
+    const gone = lineMap(['l1', 'l2', 'l3'], ['l1', 'l3']);
+    const lost = shiftScope('scope:\n  - a.c:2\n  - a.c:3\n', '/p', '/p/a.c', gone, -1, false);
+    assert.deepEqual(lost.lost, ['a.c:2']);
+    assert.equal(lost.text, 'scope:\n  - a.c:2\n  - a.c:2\n');
 });

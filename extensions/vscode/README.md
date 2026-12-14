@@ -24,27 +24,33 @@ other extension.
 If a source file is newer than its build, the run warns: rebuild, the lines
 may not match the code.
 
+When you save a source file, the line ranges of it in the scope move with the
+code: insert two lines above `file:10-20` and it becomes `file:12-22`. The
+extension compares the saved text with the text of the last save (a line
+diff). Changes made outside VS Code, such as a `git checkout`, move nothing;
+there the stale-build warning is the guard, and function scopes
+(`file@name`) need no moving. If all lines of an entry are deleted, it is
+left as it was and a warning names it.
+
+In a workspace of several folders, each folder with a config gets its own
+node in the Test Explorer and runs with its own config.
+
 ## Settings
 
 | Setting | Default |
 |---|---|
 | `scopecov.path` | the binary in the extension, else `scopecov` on PATH |
-| `scopecov.config` | `scopecov.yaml` or `.scopecov.yaml` of the first workspace folder |
-
-## Not yet
-
-- Line ranges in the scope are not shifted when the code above them is edited
-  (ADR 0009); scope by function name (`file@name`) to be safe.
-- Only the first workspace folder with a config is used.
+| `scopecov.config` | `scopecov.yaml` or `.scopecov.yaml` of each workspace folder |
 
 ## Develop
 
 ```sh
 npm ci
 npm test                     # unit tests of src/core.ts
-npm run e2e -- <workspace> <scopecov binary>
-                             # in a downloaded VS Code; the workspace is
-                             # build/tests/integration/conditions after ctest
+npm run e2e -- <workspace> <scopecov binary> [<second workspace>]
+                             # in a downloaded VS Code; after ctest the
+                             # workspaces are build/tests/integration/conditions
+                             # and build/tests/integration/run
 node scripts/package.mjs <scopecov binary> [win32-x64|linux-x64|...]
                              # .vsix with the binary; build it with
                              # -DSCOPECOV_STATIC_RUNTIME=ON

@@ -22,7 +22,8 @@ kapsamını ve eksik koşul çıktılarını da raporlar. Dosya sistemi olmayan
 hedeflerde (kart, emülatör) veri konsol ya da başka bir kanal üzerinden gcov
 akışı olarak alınır (`target/README.md`). Rapor tek sayfalık HTML olarak da
 yazılabilir; VS Code eklentisi testleri Test Explorer'da gösterir ve kapsamı
-editörde test başına işaretler (`extensions/vscode`).
+editörde test başına işaretler; kaynak kaydedildikçe hedefteki satır
+aralıklarını kodla birlikte kaydırır (`extensions/vscode`).
 
 ```yaml
 # scopecov.yaml (ayrıntı: docs/config.md)
@@ -113,7 +114,10 @@ işaretlenir ve yeniden derleme istenir (ADR 0009).
 `extensions/vscode`: `scopecov.yaml` bulunan bir çalışma alanında testler ve
 case'leri Test Explorer'a gelir; "Run with Coverage" kapsamı VS Code'un
 kendi kapsam görünümünde, test başına gösterir. Editörde seçili satırlar ya
-da imlecin bulunduğu fonksiyon sağ tıkla hedefe eklenir.
+da imlecin bulunduğu fonksiyon sağ tıkla hedefe eklenir. Kaynak dosya
+kaydedilince yapılandırmadaki satır aralıkları kodla birlikte kayar (ADR
+0009); birden çok klasörlü çalışma alanında her klasör kendi yapılandırmasıyla
+koşar.
 
 ### Uzak ve gömülü hedefler
 

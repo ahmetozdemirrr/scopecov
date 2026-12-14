@@ -29,6 +29,9 @@ export async function run(): Promise<void> {
     const extension = vscode.extensions.getExtension<Api>('scopecov.scopecov');
     assert.ok(extension, 'extension not loaded');
     const api = await extension.activate();
+    if (vscode.workspace.workspaceFolders!.length > 1) {
+        return runMulti(api);
+    }
     const workspace = vscode.workspace.workspaceFolders![0].uri.fsPath;
 
     await check('the tests of the config are listed', async () => {
@@ -94,5 +97,62 @@ export async function run(): Promise<void> {
         const after = fs.readFileSync(config, 'utf8');
         fs.writeFileSync(config, before);
         assert.match(after, /\n  - both\.c\r?\n  - both\.c:3-4\r?\n/);
+    });
+
+    await check('saving the source moves the line ranges of the scope', async () => {
+        const config = path.join(workspace, 'scopecov.yaml');
+        const source = path.join(workspace, 'both.c');
+        const before = fs.readFileSync(config, 'utf8');
+        const stat = fs.statSync(source);
+        const eol = before.includes('\r\n') ? '\r\n' : '\n';
+        fs.writeFileSync(config, before.replace(/  - both\.c\r?\n/, `  - both.c${eol}  - both.c:3-4${eol}`));
+        const editor = await vscode.window.showTextDocument(vscode.Uri.file(source));
+        const edit = async (change: (b: vscode.TextEditorEdit) => void) => {
+            const shifted = new Promise((resolve) => {
+                const listener = api.onDidShiftScope((shift) => {
+                    listener.dispose();
+                    resolve(shift);
+                });
+            });
+            await editor.edit(change);
+            await editor.document.save();
+            await within(shifted, 30, 'the scope shift');
+            return fs.readFileSync(config, 'utf8');
+        };
+        try {
+            const moved = await edit((b) => b.insert(new vscode.Position(0, 0), `// moved${eol}`));
+            assert.match(moved, /\n  - both\.c:4-5\r?\n/);
+            const back = await edit((b) => b.delete(new vscode.Range(0, 0, 1, 0)));
+            assert.match(back, /\n  - both\.c:3-4\r?\n/);
+        } finally {
+            fs.writeFileSync(config, before);
+            fs.utimesSync(source, stat.atime, stat.mtime); // not newer than its build
+        }
+    });
+}
+
+/** With two workspace folders, each with a config (launch.ts, second workspace). */
+export async function runMulti(api: Api): Promise<void> {
+    const folders = vscode.workspace.workspaceFolders!;
+    await check('each folder has its tests', async () => {
+        await within(api.refresh(), 60, 'scopecov list');
+        const ids = api.testIds();
+        for (const folder of folders) {
+            const key = folder.uri.toString();
+            assert.ok(ids.includes(key), `no item for ${folder.name}`);
+            assert.ok(ids.some((id) => id.startsWith(key + '/')), `no tests under ${folder.name}`);
+        }
+    });
+
+    await check('Run with Coverage runs both folders', async () => {
+        const done = new Promise<Published>((resolve) => api.onDidPublish(resolve));
+        await vscode.commands.executeCommand('testing.coverageAll');
+        const published = await within(done, 180, 'the coverage run');
+        assert.equal(published.error, undefined);
+        assert.ok([...published.results.values()].every((r) => r === 'passed'));
+        assert.deepEqual(
+            published.coverage.map((c) => path.basename(c.uri.fsPath)).sort(),
+            ['both.c', 'sign.c'],
+        );
     });
 }

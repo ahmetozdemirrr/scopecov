@@ -75,7 +75,8 @@
         "scopecov.config": {
           "type": "string",
           "default": "",
-          "description": "The config file, relative to the workspace folder. Empty: scopecov.yaml or .scopecov.yaml."
+          "scope": "resource",
+          "description": "The config file, relative to the workspace folder; each folder may set its own. Empty: scopecov.yaml or .scopecov.yaml."
         }
       }
     }
