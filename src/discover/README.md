@@ -15,4 +15,5 @@ case'ler.
 **İlişki:** hiçbir analiz modülüne bağımlı değil; test ve yol listeleri
 üretir. cli buna, collect onun ürettiği test tanımlarına dayanır.
 
-Durum: planlandı (M2, `docs/decisions/0007`).
+Durum: M1 — `notes.hpp` (`.gcno` taraması); compile_commands ve test
+adaptörleri M2 (`docs/decisions/0007`).

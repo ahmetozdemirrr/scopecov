@@ -1,5 +1,5 @@
 # 0006. Test ve case başına veri (yerel)
-Durum: önerildi
+Durum: kabul edildi
 Tarih: 2026-12-14
 
 ## Bağlam
@@ -18,7 +18,7 @@ MC/DC koşul sayaçları OR'lanır: iki koşum arasındaki fark MC/DC için yetm
 3. **Ardışık koşumların farkı:** MC/DC için yanlış.
 
 ## Karar
-Önerilen: **seçenek 2.**
+**seçenek 2.**
 - **Test düzeyi:** her test (ör. bir CTest testi) bir süreç, bir önek.
 - **Case düzeyi:** framework adaptörü bir test ikilisinin case'lerini listeler
   (`--gtest_list_tests`, Catch2 `--list-tests`, doctest

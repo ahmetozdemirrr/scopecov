@@ -12,4 +12,4 @@ sorgular (ör. bir satırın kapsanıp kapsanmadığı).
 **İlişki:** hiçbir modüle bağımlı değil. parse, scope, aggregate, report ve
 cli buna bağımlı.
 
-Durum: planlandı.
+Durum: M1 — `model.hpp` (dosya, satır, dal, fonksiyon), `path.hpp`; koşullar M3.

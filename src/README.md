@@ -15,10 +15,12 @@
 | collect | hiçbir analiz modülü (core, parse, scope, aggregate, report değil) |
 | cli | hepsi; modülleri birbirine bağlayan tek yer |
 
-Kural dışı bir `#include` derlemede yakalanmalı: her modül ayrı bir CMake
-hedefi olacak ve yalnızca izinli hedeflere bağlanacak.
+Kural dışı bir `#include`'u `module_deps` testi yakalar
+(`scripts/check_module_deps.cmake`). Modüller `src/<modül>/` altında durur ve
+birbirini `#include "<modül>/<dosya>.hpp"` ile alır.
 
 **Girmez:** testler (`tests/`), eklenti kodu (`extensions/`), betikler
 (`scripts/`).
 
-Durum: yalnızca `cli/main.cpp` var; diğer modüller planlandı.
+Durum: M1 modülleri var (core, parse, scope, aggregate, report, discover,
+collect, cli).

@@ -1,5 +1,5 @@
 # 0005. VS Code eklentisi
-Durum: önerildi
+Durum: kabul edildi
 Tarih: 2026-12-14
 
 ## Bağlam
@@ -19,7 +19,7 @@ gösterilmesi gerekiyor.
   eklenemez; testleri kendimiz keşfederiz (ADR 0007).
 
 ## Karar
-Önerilen: **Testing + Test Coverage API**, kendi test denetleyicimizle.
+**Testing + Test Coverage API**, kendi test denetleyicimizle.
 Kapsam hedefi editörde seçimden eklenir ("Kapsam hedefine ekle"), hedef
 dosyasına (`.scopecov.yaml`) yazılır; yerleşik görünüm yalnızca hedef
 bölgeyi gösterir. Gereken en düşük VS Code sürümü, kullanılacak API

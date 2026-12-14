@@ -1,5 +1,5 @@
 # 0008. Uzak ve gömülü hedefler
-Durum: önerildi
+Durum: kabul edildi
 Tarih: 2026-12-14
 
 ## Bağlam
@@ -18,7 +18,7 @@ süreç sonunda diske yazılamaz. Veriyi hedeften alma yolu projeye özeldir
   `.gcda`'ya açılır.
 
 ## Karar
-Önerilen: **ikisi birlikte.** Komut adaptörü taşımayı yapar; çekirdek
+**ikisi birlikte.** Komut adaptörü taşımayı yapar; çekirdek
 gelen veriyi `.gcda` dizini ya da gcov akışı olarak kabul eder. scopecov,
 hedefe konacak küçük bir yardımcı C dosyası verir (akışı yazan ve sayaçları
 sıfırlayan iki fonksiyon); kullanıcı onu kendi kanalına bağlar.

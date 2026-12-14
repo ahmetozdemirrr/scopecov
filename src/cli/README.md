@@ -10,4 +10,4 @@ Komut satırı girişi: argümanları okur, modülleri sırayla çağırır
 **İlişki:** tüm modüllere bağımlı; ona kimse bağımlı değil. VS Code eklentisi
 çekirdeği bu ikili üzerinden çağırır.
 
-Durum: `--version` ve `--help` var; diğer komutlar planlandı.
+Durum: M1 — `report` komutu, `--version`, `--help`.

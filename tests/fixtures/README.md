@@ -11,4 +11,4 @@ inline fonksiyon, birden çok dosya.
 
 **İlişki:** `integration/` testleri bunları kullanır.
 
-Durum: planlandı.
+Durum: M1 — `classify.c` (kısa devreli koşul, hiç çağrılmayan fonksiyon).

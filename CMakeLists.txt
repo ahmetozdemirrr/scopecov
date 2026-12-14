@@ -9,15 +9,28 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(SCOPECOV_WERROR "Treat compiler warnings as errors" OFF)
 
 add_library(scopecov_options INTERFACE)
-target_include_directories(scopecov_options INTERFACE include)
+target_include_directories(scopecov_options INTERFACE include src)
 target_compile_definitions(scopecov_options INTERFACE
     SCOPECOV_VERSION="${PROJECT_VERSION}")
 target_compile_options(scopecov_options INTERFACE
     $<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall -Wextra -Wpedantic -Wshadow -Wconversion>
     $<$<BOOL:${SCOPECOV_WERROR}>:$<IF:$<CXX_COMPILER_ID:MSVC>,/WX,-Werror>>)
 
+# The modules; which may include which is checked by the module_deps test.
+add_library(scopecov_core STATIC
+    src/core/path.cpp
+    src/parse/json.cpp
+    src/parse/gcov_json.cpp
+    src/scope/target.cpp
+    src/aggregate/merge.cpp
+    src/aggregate/summary.cpp
+    src/report/terminal.cpp
+    src/discover/notes.cpp
+    src/collect/gcov.cpp)
+target_link_libraries(scopecov_core PUBLIC scopecov_options)
+
 add_executable(scopecov src/cli/main.cpp)
-target_link_libraries(scopecov PRIVATE scopecov_options)
+target_link_libraries(scopecov PRIVATE scopecov_core)
 
 include(CTest)
 if(BUILD_TESTING)

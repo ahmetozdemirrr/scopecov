@@ -16,8 +16,24 @@ veren bir ön izleme aracıdır (`docs/limitations.md`).
 
 ## Durum
 
-Erken aşama: yalnızca iskelet var. `scopecov --version` ve `--help` dışında
-komut yok.
+Erken aşama. M1 tamam: yerel gcov verisinden hedefli terminal raporu.
+
+```sh
+# Proje --coverage ile derlenip testler koşulduktan sonra:
+scopecov report --build-dir build \
+    --target src/parser.c:120-188 --target src/lexer.c@next_token --target src/util.c
+```
+
+```
+src/parser.c:120-188
+  lines             45/60   75.0%
+  branches          10/16   62.5%
+  functions           3/4   75.0%
+  uncovered  130-134, 150, 186
+```
+
+Hedef `DOSYA[:ARALIKLAR][@FONKSİYONLAR]` biçimindedir; yalnızca dosya, bütün
+dosyadır. Ayrıntı: `scopecov --help`.
 
 ## Yol haritası (özet)
 

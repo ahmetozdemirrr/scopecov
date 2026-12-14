@@ -12,4 +12,4 @@ senaryoları gcc ≥ 14 yoksa atlanır (CTest `SKIP_RETURN_CODE`).
 **İlişki:** `scopecov` ikilisine, `fixtures/`'a ve sistemdeki gcc/gcov'a
 bağımlı.
 
-Durum: planlandı.
+Durum: M1 — `report.cmake`: `classify.c` derlenir, koşar, iki hedefin raporu denetlenir.

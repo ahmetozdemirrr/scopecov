@@ -10,4 +10,4 @@ HTML.
 
 **İlişki:** core ve aggregate'e bağımlı. cli buna bağımlı.
 
-Durum: planlandı (M1 terminal, M2 JSON, M5 HTML).
+Durum: M1 — `terminal.hpp`; JSON M2, HTML M5.

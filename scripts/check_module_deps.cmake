@@ -1,0 +1,30 @@
+# Fails when a module includes a module it may not depend on (src/README.md).
+# Usage: cmake -DSRC=<src dir> -P check_module_deps.cmake
+cmake_minimum_required(VERSION 3.20)
+
+set(allowed_core "")
+set(allowed_discover "")
+set(allowed_collect "")
+set(allowed_parse core)
+set(allowed_scope core)
+set(allowed_aggregate core)
+set(allowed_report core aggregate)
+
+set(errors "")
+foreach(module core discover collect parse scope aggregate report)
+    file(GLOB sources "${SRC}/${module}/*.hpp" "${SRC}/${module}/*.cpp")
+    foreach(source IN LISTS sources)
+        file(STRINGS "${source}" includes REGEX "^#include \"[a-z]+/")
+        foreach(line IN LISTS includes)
+            string(REGEX REPLACE "^#include \"([a-z]+)/.*" "\\1" dependency "${line}")
+            if(NOT dependency STREQUAL module AND NOT dependency IN_LIST allowed_${module})
+                list(APPEND errors "${source}: ${module} must not include ${dependency}")
+            endif()
+        endforeach()
+    endforeach()
+endforeach()
+
+if(errors)
+    list(JOIN errors "\n" text)
+    message(FATAL_ERROR "${text}")
+endif()

@@ -10,5 +10,6 @@ biçim sürümü denetimi.
 
 **İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
 
-Durum: planlandı. Kendi JSON okuyucumuz, `gcov --stdout --json-format`
+Durum: M1 — `json.hpp` (kendi okuyucumuz), `gcov_json.hpp` (satır, dal,
+fonksiyon; koşullar M3), `gcov --stdout --json-format`
 (`docs/decisions/0002`).

@@ -18,4 +18,4 @@ keşfi (discover).
 
 **İlişki:** hiçbir analiz modülüne bağımlı değil. cli buna bağımlı.
 
-Durum: planlandı (M1'de gcov çalıştırma, M2'de `local`, M4'te `command`).
+Durum: M1 — `gcov.hpp` (gcov'u çalıştırır); `local` M2, `command` M4.

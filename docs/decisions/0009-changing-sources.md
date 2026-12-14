@@ -1,5 +1,5 @@
 # 0009. Değişen kaynak kod
-Durum: önerildi
+Durum: kabul edildi
 Tarih: 2026-12-14
 
 ## Bağlam
@@ -8,7 +8,6 @@ numarasıyla tanımlanmış bir hedef, kod düzenlenince yanlış bölgeyi göst
 eski bir derlemenin verisi yeni kaynağa uymaz.
 
 ## Karar
-Önerilen:
 - Hedef üç biçimde tanımlanabilir: dosyanın tamamı, fonksiyon adı (en
   dayanıklısı), satır aralığı.
 - Satır aralıkları eklentide editör düzenlemeleriyle birlikte kaydırılır ve

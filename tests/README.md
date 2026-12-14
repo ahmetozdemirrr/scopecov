@@ -2,14 +2,17 @@
 
 Çekirdeğin testleri; hepsi CTest ile koşar (`ctest --test-dir build`).
 
-| Dizin | İçerik |
+| Yer | İçerik |
 |---|---|
-| `CMakeLists.txt` | CLI duman testleri (`--version`, `--help`, bilinmeyen seçenek) |
-| `unit/` | Modül başına birim testleri |
-| `integration/` | Gerçek gcc + gcov ile uçtan uca senaryolar |
-| `fixtures/` | `--coverage` ile derlenecek küçük C örnekleri |
+| `CMakeLists.txt` | CLI duman testleri, modül bağımlılık kuralı (`module_deps`) |
+| `unit/` | Modül başına doctest birim testleri (`unit`) |
+| `integration/` | Gerçek gcc + gcov ile uçtan uca senaryolar (`integration.*`) |
+| `fixtures/` | `--coverage` ile derlenen küçük C örnekleri |
+| `third_party/` | doctest 2.4.11 başlığı ve lisansı (MIT) |
 
 **Girmez:** gerçek bir gömülü kart gerektiren testler.
 
-Durum: duman testleri var; diğerleri planlandı. Framework: doctest
-`docs/decisions/0003`.
+Entegrasyon testleri, C++ derleyicisinin yanındaki gcc ve gcov'u kullanır
+(`g++-14` → `gcc-14`, `gcov-14`); bulunamazsa eklenmez.
+
+Durum: M1 testleri var.

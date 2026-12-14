@@ -10,4 +10,4 @@ adaptörlerinin dış süreçli testleri.
 
 **İlişki:** test edilen modüle ve seçilecek framework'e bağımlı.
 
-Durum: planlandı; doctest ile (`docs/decisions/0003`).
+Durum: M1 — json, gcov_json, aggregate, scope, report (`docs/decisions/0003`).

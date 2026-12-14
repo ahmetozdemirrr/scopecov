@@ -23,8 +23,8 @@ Tarih: YYYY-AA-GG
 | 0002 | YAML alt kümesi + kendi JSON okuyucumuz | kabul edildi |
 | 0003 | Test framework'ü: doctest | kabul edildi |
 | 0004 | Lisans: MIT | kabul edildi |
-| 0005 | VS Code Testing + Test Coverage API | önerildi |
-| 0006 | Test/case başına ayrı süreç ve `GCOV_PREFIX` | önerildi |
-| 0007 | Proje ve test keşfi (adaptörler) | önerildi |
-| 0008 | Uzak hedefler: komut adaptörü + gcov akışı | önerildi |
-| 0009 | Değişen kaynak kod | önerildi |
+| 0005 | VS Code Testing + Test Coverage API | kabul edildi |
+| 0006 | Test/case başına ayrı süreç ve `GCOV_PREFIX` | kabul edildi |
+| 0007 | Proje ve test keşfi (adaptörler) | kabul edildi |
+| 0008 | Uzak hedefler: komut adaptörü + gcov akışı | kabul edildi |
+| 0009 | Değişen kaynak kod | kabul edildi |

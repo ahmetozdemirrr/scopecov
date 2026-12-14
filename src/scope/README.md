@@ -10,4 +10,5 @@ ayraçları), süzme.
 
 **İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
 
-Durum: planlandı. Hedef dosyası YAML alt kümesi (`docs/decisions/0002`).
+Durum: M1 — `target.hpp`: `FILE[:ARALIKLAR][@FONKSİYONLAR]` hedefleri ve süzme.
+YAML hedef dosyası M2 (`docs/decisions/0002`).

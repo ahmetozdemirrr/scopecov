@@ -1,5 +1,5 @@
 # 0007. Proje ve test keşfi
-Durum: önerildi
+Durum: kabul edildi
 Tarih: 2026-12-14
 
 ## Bağlam
@@ -7,7 +7,6 @@ Her kullanıcının derleme sistemi ve test düzeni farklıdır; kaynak kod da
 sürekli değişir. scopecov bunların hiçbirini sabit varsaymamalı.
 
 ## Karar
-Önerilen:
 - **Derleme:** scopecov derlemez. Proje kapsam bayraklarıyla
   (`--coverage`, MC/DC için `-fcondition-coverage -O0`) derlenmiş olmalıdır.
   `.gcno` yerleri `compile_commands.json`'dan, yoksa derleme dizini
