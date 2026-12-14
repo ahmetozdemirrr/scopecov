@@ -175,6 +175,31 @@ export function countsOf(file: FileLines): { lines: Ratio; outcomes: Ratio; func
     return { lines, outcomes, functions };
 }
 
+/**
+ * Runs of unexecuted lines, as [first, last]; a run ends at an executed line
+ * only, so that lines without code do not split it (as the terminal report).
+ */
+export function uncoveredRuns(lines: ReportLine[]): [number, number][] {
+    const runs: [number, number][] = [];
+    let open: [number, number] | undefined;
+    for (const line of lines) {
+        if (line.count > 0) {
+            open = undefined;
+        } else if (open) {
+            open[1] = line.line;
+        } else {
+            open = [line.line, line.line];
+            runs.push(open);
+        }
+    }
+    return runs;
+}
+
+/** "83%", or "-" for 0/0. */
+export function percentOf(ratio: Ratio): string {
+    return ratio.total === 0 ? '-' : `${Math.floor((ratio.covered * 1000) / ratio.total) / 10}%`;
+}
+
 /** A scope entry for lines first..last (1-based) of file, as `--target` takes it. */
 export function lineSpec(file: string, first: number, last: number): string {
     return first === last ? `${file}:${first}` : `${file}:${first}-${last}`;

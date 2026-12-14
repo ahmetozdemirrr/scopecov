@@ -37,7 +37,8 @@
       {
         "command": "scopecov.refresh",
         "title": "Refresh Tests",
-        "category": "scopecov"
+        "category": "scopecov",
+        "icon": "$(refresh)"
       },
       {
         "command": "scopecov.addSelection",
@@ -52,7 +53,20 @@
       {
         "command": "scopecov.openHtml",
         "title": "Open Last HTML Report",
-        "category": "scopecov"
+        "category": "scopecov",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "scopecov.runCoverage",
+        "title": "Run All Tests with Coverage",
+        "category": "scopecov",
+        "icon": "$(run-coverage)"
+      },
+      {
+        "command": "scopecov.openConfig",
+        "title": "Open Config",
+        "category": "scopecov",
+        "icon": "$(gear)"
       }
     ],
     "menus": {
@@ -66,6 +80,38 @@
           "command": "scopecov.addFunction",
           "when": "resourceLangId =~ /^(c|cpp)$/",
           "group": "scopecov@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "scopecov.runCoverage",
+          "when": "view == scopecov.scope",
+          "group": "navigation@1"
+        },
+        {
+          "command": "scopecov.openHtml",
+          "when": "view == scopecov.scope",
+          "group": "navigation@2"
+        },
+        {
+          "command": "scopecov.openConfig",
+          "when": "view == scopecov.scope",
+          "group": "navigation@3"
+        },
+        {
+          "command": "scopecov.refresh",
+          "when": "view == scopecov.scope",
+          "group": "navigation@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "scopecov.runCoverage",
+          "when": "scopecov.hasConfig"
+        },
+        {
+          "command": "scopecov.openConfig",
+          "when": "scopecov.hasConfig"
         }
       ]
     },
@@ -84,7 +130,37 @@
           "description": "The config file, relative to the workspace folder; each folder may set its own. Empty: scopecov.yaml or .scopecov.yaml."
         }
       }
-    }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "scopecov",
+          "title": "scopecov",
+          "icon": "images/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "scopecov": [
+        {
+          "id": "scopecov.scope",
+          "name": "Coverage Scope",
+          "icon": "images/activity.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "scopecov.scope",
+        "when": "scopecov.hasConfig",
+        "contents": "The scope of scopecov.yaml shows here after a coverage run.\n[Run with Coverage](command:scopecov.runCoverage)\n[Open Config](command:scopecov.openConfig)"
+      },
+      {
+        "view": "scopecov.scope",
+        "when": "!scopecov.hasConfig",
+        "contents": "No scopecov.yaml in this workspace. Put one in a workspace folder to list its tests and run them with coverage."
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p .",

@@ -15,6 +15,24 @@ function within<T>(promise: Thenable<T>, seconds: number, what: string): Promise
     ]);
 }
 
+/**
+ * Writes the config; on Windows it may be open a moment longer (the save of
+ * the previous check, or scopecov list of the refresh that save started).
+ */
+async function writeConfig(file: string, text: string): Promise<void> {
+    for (let attempt = 0; ; ++attempt) {
+        try {
+            fs.writeFileSync(file, text);
+            return;
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EBUSY' || attempt === 20) {
+                throw error;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+    }
+}
+
 async function check(name: string, body: () => Promise<void>): Promise<void> {
     try {
         await body();
@@ -64,6 +82,16 @@ export async function run(): Promise<void> {
         assert.equal(file.includesTests?.length, 3);
     });
 
+    await check('the side bar shows the scope of the run', async () => {
+        assert.deepEqual(api.sideBar(), [
+            {
+                label: 'both.c',
+                description: '100% lines · 100% branches · 100% conditions',
+                children: [],
+            },
+        ]);
+    });
+
     await check('coverage per line and per test', async () => {
         const file = published!.coverage[0];
         const all = api.details(file) as vscode.StatementCoverage[];
@@ -95,7 +123,7 @@ export async function run(): Promise<void> {
         editor.selection = new vscode.Selection(2, 0, 4, 0); // lines 3-4
         await vscode.commands.executeCommand('scopecov.addSelection');
         const after = fs.readFileSync(config, 'utf8');
-        fs.writeFileSync(config, before);
+        await writeConfig(config, before);
         assert.match(after, /\n  - both\.c\r?\n  - both\.c:3-4\r?\n/);
     });
 
@@ -105,7 +133,7 @@ export async function run(): Promise<void> {
         const before = fs.readFileSync(config, 'utf8');
         const stat = fs.statSync(source);
         const eol = before.includes('\r\n') ? '\r\n' : '\n';
-        fs.writeFileSync(config, before.replace(/  - both\.c\r?\n/, `  - both.c${eol}  - both.c:3-4${eol}`));
+        await writeConfig(config, before.replace(/  - both\.c\r?\n/, `  - both.c${eol}  - both.c:3-4${eol}`));
         const editor = await vscode.window.showTextDocument(vscode.Uri.file(source));
         const edit = async (change: (b: vscode.TextEditorEdit) => void) => {
             const shifted = new Promise((resolve) => {
@@ -125,7 +153,7 @@ export async function run(): Promise<void> {
             const back = await edit((b) => b.delete(new vscode.Range(0, 0, 1, 0)));
             assert.match(back, /\n  - both\.c:3-4\r?\n/);
         } finally {
-            fs.writeFileSync(config, before);
+            await writeConfig(config, before);
             fs.utimesSync(source, stat.atime, stat.mtime); // not newer than its build
         }
     });
@@ -153,6 +181,11 @@ export async function runMulti(api: Api): Promise<void> {
         assert.deepEqual(
             published.coverage.map((c) => path.basename(c.uri.fsPath)).sort(),
             ['both.c', 'sign.c'],
+        );
+        // The side bar groups the scope by folder.
+        assert.deepEqual(
+            api.sideBar().map((folder) => folder.label).sort(),
+            folders.map((folder) => folder.name).sort(),
         );
     });
 }

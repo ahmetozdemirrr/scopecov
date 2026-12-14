@@ -21,6 +21,12 @@ other extension.
    adds the function (`file@name`) to `scope` of the config.
 5. **Open Last HTML Report** opens the single-page report of the last run.
 
+The scopecov icon in the Activity Bar opens the **Coverage Scope** view: each
+target of the last coverage run with its percentages, and under it the lines
+not executed and the lines with branch or condition outcomes not covered; a
+click opens the code there. Its toolbar runs every test with coverage, opens
+the HTML report or the config, and lists the tests again.
+
 If a source file is newer than its build, the run warns: rebuild, the lines
 may not match the code.
 

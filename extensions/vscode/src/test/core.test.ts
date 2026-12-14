@@ -9,11 +9,13 @@ import {
     lineSpec,
     outcomesOf,
     parseList,
+    percentOf,
     relativeTo,
     selectTests,
     shiftRange,
     shiftScope,
     testTree,
+    uncoveredRuns,
 } from '../core';
 
 test('testTree: entries with their cases', () => {
@@ -148,6 +150,22 @@ test('lineSpec and relativeTo', () => {
     assert.equal(relativeTo('C:\\p', 'c:\\P\\src\\a.c', true), 'src/a.c');
     assert.equal(relativeTo('/p', '/P/src/a.c', false), undefined);
     assert.equal(relativeTo('/p', '/pp/a.c', false), undefined);
+});
+
+test('uncoveredRuns and percentOf: as the terminal report', () => {
+    const line = (n: number, count: number) => ({ line: n, count, branches: [], tests: [] });
+    // Lines 4 and 6 have no code between 3 and 7: one run.
+    assert.deepEqual(
+        uncoveredRuns([line(1, 1), line(3, 0), line(5, 0), line(7, 0), line(8, 2), line(9, 0)]),
+        [
+            [3, 7],
+            [9, 9],
+        ],
+    );
+    assert.deepEqual(uncoveredRuns([line(1, 1)]), []);
+    assert.equal(percentOf({ covered: 5, total: 6 }), '83.3%');
+    assert.equal(percentOf({ covered: 4, total: 4 }), '100%');
+    assert.equal(percentOf({ covered: 0, total: 0 }), '-');
 });
 
 test('lineMap: inserted, deleted and changed lines', () => {

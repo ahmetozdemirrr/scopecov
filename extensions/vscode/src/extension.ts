@@ -8,7 +8,9 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import {
     FileLines,
+    Ratio,
     Report,
+    ReportTarget,
     addScopeEntry,
     countsOf,
     filesOf,
@@ -17,10 +19,12 @@ import {
     lineSpec,
     outcomesOf,
     parseList,
+    percentOf,
     relativeTo,
     selectTests,
     shiftScope,
     testTree,
+    uncoveredRuns,
 } from './core';
 
 const caseInsensitive = process.platform === 'win32';
@@ -82,6 +86,7 @@ interface Root {
     prefix: string; // of its test item ids; '' when it is the only root
     names: string[];
     html?: string; // the HTML report of its last run
+    report?: Report; // the JSON report of its last run
 }
 
 /** The config of each workspace folder that has one. */
@@ -168,6 +173,8 @@ export interface Api {
     refresh(): Promise<void>;
     testIds(): string[];
     details(coverage: vscode.FileCoverage, testName?: string): vscode.FileCoverageDetail[];
+    /** The items of the Coverage Scope view: the top level and their children. */
+    sideBar(): { label: string; description: string; children: string[] }[];
 }
 
 /** What a run of one root brought. */
@@ -175,6 +182,143 @@ interface RootRun {
     root: Root;
     tests: string[] | undefined; // the --test names; undefined: all
     leaves: vscode.TestItem[];
+}
+
+/** A node of the Coverage Scope view. */
+type ScopeNode =
+    | { kind: 'folder'; root: Root }
+    | { kind: 'target'; root: Root; target: ReportTarget }
+    | { kind: 'line'; target: ReportTarget; first: number; last: number; missing?: string[] };
+
+const color = (id: string) => new vscode.ThemeColor(id);
+
+/** The open command for lines first..last of file. */
+function openAt(file: string, first: number, last: number): vscode.Command {
+    return {
+        command: 'vscode.open',
+        title: 'Open',
+        arguments: [
+            vscode.Uri.file(file),
+            { selection: new vscode.Range(Math.max(first - 1, 0), 0, Math.max(last - 1, 0), 0) },
+        ],
+    };
+}
+
+/**
+ * The scope of the last coverage run in the scopecov side bar: each target
+ * with its percentages, under it the lines not executed and the lines with
+ * branch or condition outcomes not covered; a click opens the code there.
+ */
+class ScopeView implements vscode.TreeDataProvider<ScopeNode> {
+    private readonly changed = new vscode.EventEmitter<void>();
+    readonly onDidChangeTreeData = this.changed.event;
+
+    constructor(private readonly roots: () => Root[]) {}
+
+    update(): void {
+        this.changed.fire();
+    }
+
+    dispose(): void {
+        this.changed.dispose();
+    }
+
+    getChildren(node?: ScopeNode): ScopeNode[] {
+        const ran = this.roots().filter((root) => root.report);
+        if (!node) {
+            return ran.length > 1
+                ? ran.map((root) => ({ kind: 'folder', root }))
+                : ran.flatMap((root) => this.targets(root));
+        }
+        if (node.kind === 'folder') {
+            return this.targets(node.root);
+        }
+        if (node.kind === 'target') {
+            const lines: ScopeNode[] = uncoveredRuns(node.target.lines).map(([first, last]) => ({
+                kind: 'line',
+                target: node.target,
+                first,
+                last,
+            }));
+            for (const line of node.target.lines) {
+                const missing = outcomesOf(line)
+                    .filter((o) => !(typeof o.executed === 'number' ? o.executed > 0 : o.executed))
+                    .map((o) => o.label);
+                if (line.count > 0 && missing.length > 0) {
+                    lines.push({ kind: 'line', target: node.target, first: line.line, last: line.line, missing });
+                }
+            }
+            return lines.sort((a, b) => (a as { first: number }).first - (b as { first: number }).first);
+        }
+        return [];
+    }
+
+    private targets(root: Root): ScopeNode[] {
+        return root.report!.targets.map((target) => ({ kind: 'target', root, target }));
+    }
+
+    getTreeItem(node: ScopeNode): vscode.TreeItem {
+        if (node.kind === 'folder') {
+            const item = new vscode.TreeItem(node.root.folder.name, vscode.TreeItemCollapsibleState.Expanded);
+            item.iconPath = new vscode.ThemeIcon('root-folder');
+            return item;
+        }
+        if (node.kind === 'line') {
+            const label = node.first === node.last ? `line ${node.first}` : `lines ${node.first}-${node.last}`;
+            const item = new vscode.TreeItem(label);
+            item.command = openAt(node.target.path, node.first, node.last);
+            if (node.missing) {
+                item.description = `${node.missing.length} outcome${node.missing.length > 1 ? 's' : ''} not covered`;
+                item.tooltip = node.missing.join('\n');
+                item.iconPath = new vscode.ThemeIcon('circle-large-filled', color('charts.yellow'));
+            } else {
+                item.description = 'not executed';
+                item.iconPath = new vscode.ThemeIcon('circle-large-filled', color('testing.iconFailed'));
+            }
+            return item;
+        }
+        const { target } = node;
+        const s = target.summary;
+        const conditions = s.conditions && s.conditions.total > 0 ? s.conditions : undefined;
+        const gaps = this.getChildren(node).length > 0;
+        const item = new vscode.TreeItem(
+            target.label,
+            gaps ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None,
+        );
+        item.command = openAt(target.path, target.lines[0]?.line ?? 1, target.lines[0]?.line ?? 1);
+        if (!target.has_data) {
+            item.description = 'no coverage data';
+            item.iconPath = new vscode.ThemeIcon('circle-slash');
+            return item;
+        }
+        item.description =
+            `${percentOf(s.lines)} lines · ${percentOf(s.branches)} branches` +
+            (conditions ? ` · ${percentOf(conditions)} conditions` : '') +
+            (target.stale ? ' · stale' : '');
+        const full = (r: Ratio | undefined) => !r || r.covered === r.total;
+        item.iconPath =
+            s.lines.covered < s.lines.total
+                ? new vscode.ThemeIcon('error', color('testing.iconFailed'))
+                : full(s.branches) && full(conditions)
+                  ? new vscode.ThemeIcon('pass', color('testing.iconPassed'))
+                  : new vscode.ThemeIcon('warning', color('charts.yellow'));
+        const row = (name: string, r: Ratio) => `| ${name} | ${r.covered}/${r.total} | ${percentOf(r)} |`;
+        item.tooltip = new vscode.MarkdownString(
+            [
+                `**${target.label}**`,
+                '',
+                '| | | |',
+                '|---|---:|---:|',
+                row('lines', s.lines),
+                row('branches', s.branches),
+                row('functions', s.functions),
+                ...(conditions ? [row('conditions', conditions)] : []),
+                ...(target.stale ? ['', '$(warning) The source changed after the build; rebuild.'] : []),
+            ].join('\n'),
+            true,
+        );
+        return item;
+    }
 }
 
 class Scopecov implements vscode.Disposable {
@@ -189,6 +333,8 @@ class Scopecov implements vscode.Disposable {
         this.shifted,
     ];
     private roots: Root[] = [];
+    private readonly view = new ScopeView(() => this.roots);
+    private readonly coverageProfile: vscode.TestRunProfile;
     /** The root and test name of each test item; no name for a folder item. */
     private owners = new Map<string, { root: Root; name?: string }>();
     /** The saved text of open source files, to see where their lines went. */
@@ -202,6 +348,7 @@ class Scopecov implements vscode.Disposable {
             (request, token) => this.run(request, token),
             true,
         );
+        this.coverageProfile = coverage;
         coverage.loadDetailedCoverage = async (_run, fileCoverage) =>
             details(fileCoverage as ScopeFileCoverage);
         coverage.loadDetailedCoverageForTest = async (_run, fileCoverage, item) => {
@@ -235,7 +382,39 @@ class Scopecov implements vscode.Disposable {
             vscode.commands.registerCommand('scopecov.addSelection', () => this.addSelection()),
             vscode.commands.registerCommand('scopecov.addFunction', () => this.addFunction()),
             vscode.commands.registerCommand('scopecov.openHtml', () => this.openHtml()),
+            vscode.commands.registerCommand('scopecov.runCoverage', () => this.runCoverage()),
+            vscode.commands.registerCommand('scopecov.openConfig', () => this.openConfig()),
+            this.view,
+            vscode.window.createTreeView('scopecov.scope', { treeDataProvider: this.view }),
         );
+    }
+
+    /** Runs every test of every config with coverage (the button of the side bar). */
+    private async runCoverage(): Promise<void> {
+        if (this.roots.length === 0) {
+            await this.refresh();
+        }
+        const source = new vscode.CancellationTokenSource();
+        try {
+            await this.run(new vscode.TestRunRequest(undefined, undefined, this.coverageProfile), source.token);
+        } finally {
+            source.dispose();
+        }
+    }
+
+    private async openConfig(): Promise<void> {
+        const pick =
+            this.roots.length <= 1
+                ? this.roots[0]
+                : (
+                      await vscode.window.showQuickPick(
+                          this.roots.map((root) => ({ label: root.folder.name, root })),
+                          { placeHolder: 'The config of which folder' },
+                      )
+                  )?.root;
+        if (pick) {
+            await vscode.window.showTextDocument(vscode.Uri.file(pick.config));
+        }
     }
 
     dispose(): void {
@@ -246,12 +425,21 @@ class Scopecov implements vscode.Disposable {
     async refresh(): Promise<void> {
         const found = findConfigs();
         const many = found.length > 1;
-        this.roots = found.map(({ folder, config }) => ({
-            folder,
-            config,
-            prefix: many ? folder.uri.toString() + '/' : '',
-            names: [],
-        }));
+        const before = this.roots;
+        this.roots = found.map(({ folder, config }) => {
+            // The last run of the same config stays in the side bar.
+            const old = before.find((root) => pathKey(root.config) === pathKey(config));
+            return {
+                folder,
+                config,
+                prefix: many ? folder.uri.toString() + '/' : '',
+                names: [],
+                html: old?.html,
+                report: old?.report,
+            };
+        });
+        void vscode.commands.executeCommand('setContext', 'scopecov.hasConfig', found.length > 0);
+        this.view.update();
         const owners = new Map<string, { root: Root; name?: string }>();
         const tops: vscode.TestItem[] = [];
         await Promise.all(
@@ -364,6 +552,7 @@ class Scopecov implements vscode.Disposable {
                         plan.leaves.forEach((item) => run.skipped(item));
                         continue;
                     }
+                    plan.root.report = report;
                     stale.push(...this.publish(run, plan, report, items, withCoverage, published));
                 } catch (error) {
                     const message = (error as Error).message;
@@ -374,6 +563,7 @@ class Scopecov implements vscode.Disposable {
             }
         } finally {
             run.end();
+            this.view.update();
         }
         if (stale.length > 0) {
             vscode.window.showWarningMessage(
@@ -473,6 +663,20 @@ class Scopecov implements vscode.Disposable {
             onDidShiftScope: this.shifted.event,
             refresh: () => this.refresh(),
             testIds: () => [...this.items().keys()],
+            sideBar: () =>
+                this.view.getChildren().map((node) => {
+                    const item = this.view.getTreeItem(node);
+                    const text = (i: vscode.TreeItem) =>
+                        typeof i.label === 'string' ? i.label : (i.label?.label ?? '');
+                    return {
+                        label: text(item),
+                        description: String(item.description ?? ''),
+                        children: this.view
+                            .getChildren(node)
+                            .map((child) => this.view.getTreeItem(child))
+                            .map((i) => `${text(i)}: ${String(i.description ?? '')}`),
+                    };
+                }),
             details: (coverage, testName) => {
                 const file = coverage as ScopeFileCoverage;
                 const index =
