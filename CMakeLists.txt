@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(SCOPECOV_WERROR "Treat compiler warnings as errors" OFF)
+option(SCOPECOV_STATIC_RUNTIME
+    "Link the C++ runtime statically, so the binary runs on its own (GCC)" OFF)
 
 add_library(scopecov_options INTERFACE)
 target_include_directories(scopecov_options INTERFACE include src)
@@ -46,6 +48,11 @@ add_executable(scopecov src/cli/main.cpp)
 target_link_libraries(scopecov PRIVATE scopecov_core)
 find_package(Threads REQUIRED)
 target_link_libraries(scopecov PRIVATE Threads::Threads)
+if(SCOPECOV_STATIC_RUNTIME AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # MinGW: -static also takes in winpthread; elsewhere glibc stays shared.
+    target_link_options(scopecov PRIVATE -static-libgcc -static-libstdc++
+        $<$<PLATFORM_ID:Windows>:-static>)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

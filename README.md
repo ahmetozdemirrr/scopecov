@@ -16,11 +16,13 @@ veren bir ön izleme aracıdır (`docs/limitations.md`).
 
 ## Durum
 
-Erken aşama. M4 tamam: testleri tek tek (ya da case case) koşturup her
+Erken aşama. M5 tamam: testleri tek tek (ya da case case) koşturup her
 satırı hangi testin kapsadığını gösterir; GCC ≥ 14 ile koşul (MC/DC)
 kapsamını ve eksik koşul çıktılarını da raporlar. Dosya sistemi olmayan
 hedeflerde (kart, emülatör) veri konsol ya da başka bir kanal üzerinden gcov
-akışı olarak alınır (`target/README.md`).
+akışı olarak alınır (`target/README.md`). Rapor tek sayfalık HTML olarak da
+yazılabilir; VS Code eklentisi testleri Test Explorer'da gösterir ve kapsamı
+editörde test başına işaretler (`extensions/vscode`).
 
 ```yaml
 # scopecov.yaml (ayrıntı: docs/config.md)
@@ -98,6 +100,21 @@ bir çıktıyı herhangi bir testin göstermesi yeter; GCC de `.gcda`
 dosyalarını böyle birleştirir. Masking MC/DC'nin sınırları:
 `docs/limitations.md`.
 
+### HTML raporu ve eski derleme
+
+`--html report.html` (run ve report) kaynağı satır satır renklendirilmiş,
+betik içermeyen tek bir sayfa yazar: kapsanmayan satırlar, eksik dal ve koşul
+çıktıları, satırı kapsayan testler. Kaynak dosya `.gcno`'sundan yeniyse
+(gcov'un "source file is newer than notes file" uyarısı) hedef `STALE` diye
+işaretlenir ve yeniden derleme istenir (ADR 0009).
+
+### VS Code eklentisi
+
+`extensions/vscode`: `scopecov.yaml` bulunan bir çalışma alanında testler ve
+case'leri Test Explorer'a gelir; "Run with Coverage" kapsamı VS Code'un
+kendi kapsam görünümünde, test başına gösterir. Editörde seçili satırlar ya
+da imlecin bulunduğu fonksiyon sağ tıkla hedefe eklenir.
+
 ### Uzak ve gömülü hedefler
 
 ```yaml
@@ -121,7 +138,7 @@ Hedefe `target/scopecov_target.c` eklenir; ayrıntı `target/README.md` ve
 | M2 ✓ | Test ve case başına kapsam, birleştirme, JSON raporu |
 | M3 ✓ | Koşul/MC/DC (GCC ≥ 14) |
 | M4 ✓ | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
-| M5 | HTML raporu, VS Code eklentisi |
+| M5 ✓ | HTML raporu, VS Code eklentisi |
 
 Ayrıntı: `docs/roadmap.md`. Kararlar: `docs/decisions/`.
 

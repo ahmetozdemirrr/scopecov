@@ -22,4 +22,6 @@ compile_commands.json
 # Extension
 extensions/vscode/node_modules/
 extensions/vscode/out/
+extensions/vscode/.vscode-test/
+extensions/vscode/bin/
 *.vsix

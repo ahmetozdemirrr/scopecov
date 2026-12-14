@@ -67,14 +67,14 @@ std::vector<std::string_view> lines_of(std::string_view text) {
 }
 
 std::string cell(const Ratio &ratio) {
-    return ratio.total == 0 ? "<td>-</td>"
-                            : std::format("<td>{}/{} &nbsp;{}</td>", ratio.covered, ratio.total,
-                                          percent(ratio));
+    return ratio.total == 0
+               ? "<td>-</td>"
+               : std::format("<td>{}/{} &nbsp;{}</td>", ratio.covered, ratio.total, percent(ratio));
 }
 
 void write_summary_row(std::ostream &out, const std::string &name, const Summary &s) {
-    out << "<tr><td>" << name << "</td>" << cell(s.lines) << cell(s.branches)
-        << cell(s.functions) << cell(s.conditions) << "</tr>\n";
+    out << "<tr><td>" << name << "</td>" << cell(s.lines) << cell(s.branches) << cell(s.functions)
+        << cell(s.conditions) << "</tr>\n";
 }
 
 constexpr std::string_view summary_head =
@@ -134,16 +134,16 @@ void write_tests(std::ostream &out, const TargetCoverage &target, const std::vec
         }
         out << "<tr><td>" << escaped(runs[r].name) << "</td><td>" << lines[r] << '/'
             << target.file.lines.size() << "</td>"
-            << (conditions.total ? std::format("<td>{}/{}</td>", conditions.covered,
-                                               conditions.total)
-                                 : "<td>-</td>")
+            << (conditions.total
+                    ? std::format("<td>{}/{}</td>", conditions.covered, conditions.total)
+                    : "<td>-</td>")
             << "<td>" << runs[r].status << "</td></tr>\n";
     }
     out << "</table></details>\n";
 }
 
-void write_source(std::ostream &out, const TargetCoverage &target,
-                  const std::vector<TestRun> &runs, const SourceReader &read_source) {
+void write_source(std::ostream &out, const TargetCoverage &target, const std::vector<TestRun> &runs,
+                  const SourceReader &read_source) {
     const std::vector<Line> &covered = target.file.lines;
     if (covered.empty()) {
         return;
@@ -175,7 +175,8 @@ void write_source(std::ostream &out, const TargetCoverage &target,
         const Line &line = *it->second;
         out << "<tr class=\"" << state(line) << "\" title=\"" << tooltip(line, runs)
             << "\"><td class=\"n\">" << number << "</td><td class=\"c\">" << line.count
-            << "</td><td class=\"k\">" << (line.tests.empty() ? "" : std::to_string(line.tests.size()))
+            << "</td><td class=\"k\">"
+            << (line.tests.empty() ? "" : std::to_string(line.tests.size()))
             << "</td><td class=\"code\">" << code << "</td></tr>\n";
     }
     out << "</table>\n";
@@ -192,12 +193,12 @@ void write_html(std::ostream &out, const std::vector<TargetCoverage> &targets,
         const auto failed =
             std::ranges::count_if(runs, [](const TestRun &run) { return run.status != 0; });
         out << "<p class=\"meta\">" << runs.size() << " tests run"
-            << (failed ? std::format(", {} exited with an error", failed) : std::string()) << "</p>\n";
+            << (failed ? std::format(", {} exited with an error", failed) : std::string())
+            << "</p>\n";
     }
     out << summary_head;
     for (std::size_t t = 0; t < targets.size(); ++t) {
-        write_summary_row(out,
-                          std::format("<a href=\"#t{}\">{}</a>", t, escaped(targets[t].label)),
+        write_summary_row(out, std::format("<a href=\"#t{}\">{}</a>", t, escaped(targets[t].label)),
                           summarize(targets[t].file));
     }
     out << "</table>\n";

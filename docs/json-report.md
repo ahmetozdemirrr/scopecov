@@ -12,6 +12,7 @@ uyumsuz bir değişiklik sürümü artırır.
     "label": "src/sign.c@sign",
     "path": "/home/me/proj/src/sign.c",
     "has_data": true,
+    "stale": false,
     "summary": {
       "lines": {"covered": 5, "total": 6},
       "branches": {"covered": 3, "total": 4},
@@ -28,7 +29,9 @@ uyumsuz bir değişiklik sürümü artırır.
 
 - `tests`: koşulan testler; `status` çıkış kodudur.
 - `targets`: yapılandırmadaki `scope` sırasıyla. `has_data` false ise hiçbir
-  enstrümanlı nesne o dosyayı derlememiştir; `lines` boştur.
+  enstrümanlı nesne o dosyayı derlememiştir; `lines` boştur. `stale` true
+  ise kaynak dosya `.gcno`'sundan yenidir: satırlar kaynağa uymayabilir,
+  yeniden derlenmeli.
 - `lines[].tests`: satırı en az bir kez çalıştıran testlerin `tests`
   dizisindeki sıra numaraları.
 - `lines[].branches`: satırdaki her dal yayının çalışma sayısı.

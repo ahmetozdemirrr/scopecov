@@ -25,7 +25,8 @@ const SourceReader source = [](const std::string &path) -> std::optional<std::st
     if (path != "/w/a.c") {
         return std::nullopt;
     }
-    return std::string("// 1\nint f(int x) {\n  if (x < 1 && x > -1)\n    return 0;\n  return 1;\n}\n");
+    return std::string(
+        "// 1\nint f(int x) {\n  if (x < 1 && x > -1)\n    return 0;\n  return 1;\n}\n");
 };
 
 } // namespace
@@ -61,8 +62,8 @@ TEST_CASE("html: no data, stale, unreadable source") {
 }
 
 TEST_CASE("stale: matched by a trailing part of the path") {
-    std::vector<TargetCoverage> targets{target(), {"b", true, {"/w/sub/b.c", {}, {}}},
-                                        {"c", true, {"/w/xb.c", {}, {}}}};
+    std::vector<TargetCoverage> targets{
+        target(), {"b", true, {"/w/sub/b.c", {}, {}}}, {"c", true, {"/w/xb.c", {}, {}}}};
     mark_stale(targets, {"sub\\b.c", "./a.c"});
     CHECK(targets[0].stale);
     CHECK(targets[1].stale);

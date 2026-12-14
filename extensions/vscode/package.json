@@ -1,0 +1,97 @@
+{
+  "name": "scopecov",
+  "displayName": "scopecov",
+  "description": "Targeted gcov coverage: run C/C++ tests one by one and see, in the editor, which test covered each line of the code you chose.",
+  "version": "0.1.0",
+  "publisher": "scopecov",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmetozdemirrr/scopecov"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Testing"
+  ],
+  "keywords": [
+    "gcov",
+    "coverage",
+    "mcdc",
+    "c",
+    "c++"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "workspaceContains:scopecov.yaml",
+    "workspaceContains:.scopecov.yaml"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "scopecov.refresh",
+        "title": "Refresh Tests",
+        "category": "scopecov"
+      },
+      {
+        "command": "scopecov.addSelection",
+        "title": "Add Selection to Coverage Scope",
+        "category": "scopecov"
+      },
+      {
+        "command": "scopecov.addFunction",
+        "title": "Add Function at Cursor to Coverage Scope",
+        "category": "scopecov"
+      },
+      {
+        "command": "scopecov.openHtml",
+        "title": "Open Last HTML Report",
+        "category": "scopecov"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "scopecov.addSelection",
+          "when": "editorHasSelection && resourceLangId =~ /^(c|cpp)$/",
+          "group": "scopecov@1"
+        },
+        {
+          "command": "scopecov.addFunction",
+          "when": "resourceLangId =~ /^(c|cpp)$/",
+          "group": "scopecov@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "scopecov",
+      "properties": {
+        "scopecov.path": {
+          "type": "string",
+          "default": "",
+          "description": "The scopecov binary. Empty: the one shipped with the extension, else scopecov on PATH."
+        },
+        "scopecov.config": {
+          "type": "string",
+          "default": "",
+          "description": "The config file, relative to the workspace folder. Empty: scopecov.yaml or .scopecov.yaml."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "tsc -p . && node --test out/test/",
+    "package": "node scripts/package.mjs",
+    "e2e": "tsc -p . && node out/e2e/launch.js"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.96.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "5.9.3"
+  }
+}

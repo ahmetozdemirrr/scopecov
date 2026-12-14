@@ -1,0 +1,9 @@
+src/**
+scripts/**
+out/test/**
+out/e2e/**
+.vscode-test/**
+node_modules/**
+tsconfig.json
+*.vsix
+**/*.map

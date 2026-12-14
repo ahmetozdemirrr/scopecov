@@ -7,4 +7,5 @@
 | M2.1 | İki koşum arasındaki fark (yeni kapsanan / kapsamı düşen satırlar) | İki JSON raporu karşılaştırılıp fark yazılır |
 | M3 ✓ | Koşul/MC/DC (GCC ≥ 14, `-fcondition-coverage`) | Hedef bölgedeki eksik koşul çıktıları raporlanır (`tests/integration/conditions.cmake`) |
 | M4 ✓ | Uzak hedef: komut adaptörü, gcov akışı (`__gcov_info_to_gcda`) | Bir emülatör hedefinde test başına rapor çıkar (`tests/integration/remote.cmake`, hedef yerel süreçle taklit edilir) |
-| M5 | HTML raporu, VS Code eklentisi | Eklentiden test + kod bloğu seçilip koşturulur, sonuç editörde görünür |
+| M5 ✓ | HTML raporu, VS Code eklentisi, eski derleme uyarısı | Eklentiden test + kod bloğu seçilip koşturulur, sonuç editörde görünür (`extensions/vscode`, `npm run e2e`) |
+| M5.1 | Eklentide satır aralıklarının düzenlemelerle kaydırılması (ADR 0009), çok köklü çalışma alanı | Kod eklenip silindikçe hedef dosyasındaki aralıklar aynı kodu gösterir |

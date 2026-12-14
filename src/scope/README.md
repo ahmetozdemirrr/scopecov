@@ -10,5 +10,7 @@ ayraçları), süzme.
 
 **İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
 
-Durum: M1 — `target.hpp`: `FILE[:ARALIKLAR][@FONKSİYONLAR]` hedefleri ve süzme.
-YAML hedef dosyası M2 (`docs/decisions/0002`).
+Durum: M5 — `target.hpp`: `FILE[:ARALIKLAR][@FONKSİYONLAR]` hedefleri, süzme
+ve `mark_stale` (gcov'un "kaynak .gcno'dan yeni" dediği dosyaların hedeflerini
+işaretler; yol sonu `/` sınırında eşleşir). YAML hedef dosyası M2
+(`docs/decisions/0002`).
