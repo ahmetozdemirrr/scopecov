@@ -101,6 +101,33 @@ bir çıktıyı herhangi bir testin göstermesi yeter; GCC de `.gcda`
 dosyalarını böyle birleştirir. Masking MC/DC'nin sınırları:
 `docs/limitations.md`.
 
+### İki koşumun farkı
+
+İki JSON raporu karşılaştırılır: test başına eklenen/çıkan testler, çıkış kodu
+değişenler; hedef başına sayıların önceki ve sonraki hâli, yeni kapsanan ve
+artık kapsanmayan satırlar. `--fail-on-loss` bir hedefin kapsamı düştüyse 1
+ile çıkar (CI'da kapsamın düşmemesini denetlemek için).
+
+```sh
+scopecov diff main.json branch.json --fail-on-loss
+```
+
+```
+tests
+  added    cases/false true
+  added    cases/true false
+both.c
+  lines              3/4 -> 4/4           +1
+  branches           2/4 -> 4/4           +2
+  functions          1/1 -> 1/1
+  conditions         2/4 -> 4/4           +2
+  newly covered      5
+```
+
+Hedefler etiketleriyle, satırlar numaralarıyla eşleşir. İki koşum arasında
+kaynak değiştiyse (çalıştırılabilir satırlar farklıysa) çıktı bunu bir notla
+söyler.
+
 ### HTML raporu ve eski derleme
 
 `--html report.html` (run ve report) kaynağı satır satır renklendirilmiş,
@@ -140,6 +167,7 @@ Hedefe `target/scopecov_target.c` eklenir; ayrıntı `target/README.md` ve
 |---|---|
 | M1 ✓ | Yerel gcov JSON okuma, kapsam filtresi, terminal raporu |
 | M2 ✓ | Test ve case başına kapsam, birleştirme, JSON raporu |
+| M2.1 ✓ | İki koşumun farkı (`scopecov diff`) |
 | M3 ✓ | Koşul/MC/DC (GCC ≥ 14) |
 | M4 ✓ | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
 | M5 ✓ | HTML raporu, VS Code eklentisi |

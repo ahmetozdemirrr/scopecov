@@ -13,4 +13,4 @@ HTML.
 Durum: M5 — `terminal.hpp` (testler, `--lines` dökümü, eksik koşul çıktıları,
 eski derleme uyarısı), `json.hpp` (`docs/json-report.md`), `html.hpp` (tek
 sayfa, betiksiz; kaynak `SourceReader` ile okunur), `format.hpp` (ortak yüzde
-ve eksik çıktı biçimi).
+ve eksik çıktı biçimi), `diff.hpp` (iki koşumun farkı, M2.1).

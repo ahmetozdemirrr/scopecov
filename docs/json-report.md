@@ -1,7 +1,7 @@
 # JSON raporu
 
 `scopecov run --json FILE` terminal raporunun yanında makinenin okuyacağı bir
-rapor yazar (VS Code eklentisi bunu okuyacak). Biçim sürümü `format` alanındadır;
+rapor yazar. VS Code eklentisi ve `scopecov diff` bunu okur. Biçim sürümü `format` alanındadır;
 uyumsuz bir değişiklik sürümü artırır.
 
 ```json

@@ -12,4 +12,5 @@ biçim sürümü denetimi.
 
 Durum: M1 — `gcov_json.hpp` (satır, dal,
 fonksiyon, `gcov -g` ile koşullar), `gcov --stdout --json-format`
-(`docs/decisions/0002`).
+(`docs/decisions/0002`). M2.1: `report_json.hpp`, scopecov'un kendi JSON
+raporunu (biçim 1) geri okur; `scopecov diff` kullanır.

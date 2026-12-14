@@ -25,14 +25,17 @@ add_library(scopecov_core STATIC
     src/support/yaml.cpp
     src/support/process.cpp
     src/parse/gcov_json.cpp
+    src/parse/report_json.cpp
     src/scope/target.cpp
     src/aggregate/merge.cpp
     src/aggregate/runs.cpp
     src/aggregate/summary.cpp
+    src/aggregate/diff.cpp
     src/report/terminal.cpp
     src/report/json.cpp
     src/report/html.cpp
     src/report/format.cpp
+    src/report/diff.cpp
     src/discover/notes.cpp
     src/discover/ctest.cpp
     src/discover/cases.cpp

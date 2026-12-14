@@ -1,3 +1,4 @@
+#include "aggregate/diff.hpp"
 #include "aggregate/merge.hpp"
 #include "aggregate/runs.hpp"
 #include "cli/config.hpp"
@@ -7,6 +8,8 @@
 #include "collect/target.hpp"
 #include "discover/notes.hpp"
 #include "parse/gcov_json.hpp"
+#include "parse/report_json.hpp"
+#include "report/diff.hpp"
 #include "report/html.hpp"
 #include "report/json.hpp"
 #include "report/terminal.hpp"
@@ -38,6 +41,7 @@ constexpr std::string_view usage = R"(Usage: scopecov [--version | --help]
        scopecov list --config FILE
        scopecov report (--build-dir DIR | --gcov-json FILE) --target SPEC...
                        [--gcov PATH] [--root DIR] [--json FILE] [--html FILE]
+       scopecov diff OLD.json NEW.json [--fail-on-loss]
 
 Targeted gcov coverage for a chosen set of files, line ranges and functions.
 
@@ -47,6 +51,8 @@ Commands:
   list         Print the tests that run would run
   report       Print the line, branch and function coverage of each target,
                from the coverage data already in a build directory
+  diff         Compare two JSON reports: the lines newly covered and those no
+               longer covered, per target, and the tests added or removed
 
 Run options:
   --config FILE  The config (YAML, see docs/config.md)
@@ -65,6 +71,9 @@ Report options:
                     repeatable; FILE alone means the whole file
   --gcov PATH       gcov to run (default: gcov); it must match the compiler
   --root DIR        Directory relative target paths start from (default: .)
+
+Diff options:
+  --fail-on-loss  Exit with status 1 when a target lost coverage
 
 Options:
   --version  Print the version and exit
@@ -185,6 +194,37 @@ int report(const std::vector<std::string_view> &args) {
     scopecov::mark_stale(selected, output.stale_sources);
     write_reports(selected, {}, outputs);
     return 0;
+}
+
+int diff_command(const std::vector<std::string_view> &args) {
+    std::vector<std::string> files;
+    bool fail_on_loss = false;
+    for (const std::string_view arg : args) {
+        if (arg == "--fail-on-loss") {
+            fail_on_loss = true;
+        } else if (arg.starts_with("--")) {
+            throw UsageError("unknown option " + std::string(arg));
+        } else {
+            files.emplace_back(arg);
+        }
+    }
+    if (files.size() != 2) {
+        throw UsageError("diff takes two JSON reports");
+    }
+    const auto load = [](const std::string &path) {
+        const std::string text = read_file(path);
+        try {
+            return scopecov::parse_report_json(text);
+        } catch (const std::exception &error) {
+            throw std::runtime_error(path + ": " + error.what());
+        }
+    };
+    const scopecov::SavedReport before = load(files[0]);
+    const scopecov::SavedReport after = load(files[1]);
+    const scopecov::RunDiff diff =
+        scopecov::diff_runs(before.runs, before.targets, after.runs, after.targets);
+    scopecov::write_diff(std::cout, diff);
+    return fail_on_loss && diff.lost() ? 1 : 0;
 }
 
 scopecov::Config load_config(const std::string &path) {
@@ -369,6 +409,9 @@ int run(const std::vector<std::string_view> &args) {
     }
     if (!args.empty() && args[0] == "run") {
         return run_command({args.begin() + 1, args.end()});
+    }
+    if (!args.empty() && args[0] == "diff") {
+        return diff_command({args.begin() + 1, args.end()});
     }
     if (!args.empty() && args[0] == "list") {
         return list_command({args.begin() + 1, args.end()});
