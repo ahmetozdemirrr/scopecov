@@ -51,9 +51,47 @@ std::string uncovered(const FileCoverage &file) {
     return text;
 }
 
+// Each test that executed a line of file, with how many lines it executed.
+void write_tests(std::ostream &out, const FileCoverage &file, const std::vector<TestRun> &runs) {
+    std::vector<std::size_t> lines(runs.size());
+    for (const Line &line : file.lines) {
+        for (const unsigned test : line.tests) {
+            ++lines[test];
+        }
+    }
+    out << "  tests\n";
+    std::size_t idle = 0;
+    for (std::size_t r = 0; r < runs.size(); ++r) {
+        if (lines[r] == 0) {
+            ++idle;
+            continue;
+        }
+        out << std::format("    {:<32} {:>5}/{} lines", runs[r].name, lines[r], file.lines.size())
+            << (runs[r].status == 0 ? std::string() : std::format("  exit {}", runs[r].status))
+            << '\n';
+    }
+    if (idle > 0) {
+        out << "    (" << idle << " other test" << (idle == 1 ? "" : "s")
+            << " executed none of it)\n";
+    }
+}
+
+// Every line with its count and the tests that executed it.
+void write_lines(std::ostream &out, const FileCoverage &file, const std::vector<TestRun> &runs) {
+    out << "  line     count  tests\n";
+    for (const Line &line : file.lines) {
+        std::string names;
+        for (const unsigned test : line.tests) {
+            names += (names.empty() ? "" : ", ") + runs[test].name;
+        }
+        out << std::format("  {:>4} {:>9}  {}\n", line.number, line.count, names);
+    }
+}
+
 } // namespace
 
-void write_terminal(std::ostream &out, const std::vector<TargetCoverage> &targets) {
+void write_terminal(std::ostream &out, const std::vector<TargetCoverage> &targets,
+                    const std::vector<TestRun> &runs, bool show_lines) {
     std::vector<FileCoverage> selected;
     for (const TargetCoverage &target : targets) {
         out << target.label << '\n';
@@ -65,6 +103,12 @@ void write_terminal(std::ostream &out, const std::vector<TargetCoverage> &target
         write_summary(out, summarize(target.file));
         if (const std::string lines = uncovered(target.file); !lines.empty()) {
             out << "  uncovered  " << lines << '\n';
+        }
+        if (!runs.empty()) {
+            write_tests(out, target.file, runs);
+        }
+        if (show_lines) {
+            write_lines(out, target.file, runs);
         }
         out << '\n';
         selected.push_back(target.file);

@@ -19,6 +19,7 @@ struct Line {
     unsigned number = 0;
     Count count = 0;
     std::vector<Count> branches; // execution count of each branch arc
+    std::vector<unsigned> tests; // indices of the test runs that executed the line
 };
 
 struct Function {
@@ -40,6 +41,13 @@ struct TargetCoverage {
     std::string label;
     bool has_data = false;
     FileCoverage file;
+};
+
+// One test (or test case) run in isolation, and what it covered of each target.
+struct TestRun {
+    std::string name;
+    int status = 0; // exit status
+    std::vector<TargetCoverage> targets;
 };
 
 } // namespace scopecov

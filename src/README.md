@@ -7,12 +7,13 @@
 | Modül | Bağımlı olabileceği |
 |---|---|
 | core | hiçbiri |
-| discover | hiçbir analiz modülü |
-| parse | core |
+| support | hiçbiri |
+| discover | support |
+| parse | core, support |
 | scope | core |
 | aggregate | core |
 | report | core, aggregate |
-| collect | hiçbir analiz modülü (core, parse, scope, aggregate, report değil) |
+| collect | support (analiz modülleri değil) |
 | cli | hepsi; modülleri birbirine bağlayan tek yer |
 
 Kural dışı bir `#include`'u `module_deps` testi yakalar
@@ -22,5 +23,5 @@ birbirini `#include "<modül>/<dosya>.hpp"` ile alır.
 **Girmez:** testler (`tests/`), eklenti kodu (`extensions/`), betikler
 (`scripts/`).
 
-Durum: M1 modülleri var (core, parse, scope, aggregate, report, discover,
-collect, cli).
+Durum: M2. support (JSON, YAML, süreç) eklendi; JSON okuyucu parse'tan
+buraya taşındı.

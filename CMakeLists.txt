@@ -13,24 +13,35 @@ target_include_directories(scopecov_options INTERFACE include src)
 target_compile_definitions(scopecov_options INTERFACE
     SCOPECOV_VERSION="${PROJECT_VERSION}")
 target_compile_options(scopecov_options INTERFACE
-    $<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall -Wextra -Wpedantic -Wshadow -Wconversion>
+    $<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-missing-field-initializers>
     $<$<BOOL:${SCOPECOV_WERROR}>:$<IF:$<CXX_COMPILER_ID:MSVC>,/WX,-Werror>>)
 
 # The modules; which may include which is checked by the module_deps test.
 add_library(scopecov_core STATIC
     src/core/path.cpp
-    src/parse/json.cpp
+    src/support/json.cpp
+    src/support/yaml.cpp
+    src/support/process.cpp
     src/parse/gcov_json.cpp
     src/scope/target.cpp
     src/aggregate/merge.cpp
+    src/aggregate/runs.cpp
     src/aggregate/summary.cpp
     src/report/terminal.cpp
+    src/report/json.cpp
     src/discover/notes.cpp
-    src/collect/gcov.cpp)
+    src/discover/ctest.cpp
+    src/discover/cases.cpp
+    src/collect/gcov.cpp
+    src/collect/run.cpp
+    src/cli/config.cpp
+    src/cli/plan.cpp)
 target_link_libraries(scopecov_core PUBLIC scopecov_options)
 
 add_executable(scopecov src/cli/main.cpp)
 target_link_libraries(scopecov PRIVATE scopecov_core)
+find_package(Threads REQUIRED)
+target_link_libraries(scopecov PRIVATE Threads::Threads)
 
 include(CTest)
 if(BUILD_TESTING)

@@ -12,4 +12,6 @@ senaryoları gcc ≥ 14 yoksa atlanır (CTest `SKIP_RETURN_CODE`).
 **İlişki:** `scopecov` ikilisine, `fixtures/`'a ve sistemdeki gcc/gcov'a
 bağımlı.
 
-Durum: M1 — `report.cmake`: `classify.c` derlenir, koşar, iki hedefin raporu denetlenir.
+Durum: M2 — `report.cmake`: `classify.c` derlenir, koşar, iki hedefin raporu
+denetlenir. `run.cmake`: `sign.c` doctest ile derlenir; `list` ve `run`
+(bütün koşum + case başına, `--lines`, `--json`, `--test`) denetlenir.

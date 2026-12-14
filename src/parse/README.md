@@ -8,8 +8,8 @@ biçim sürümü denetimi.
 **Girmez:** gcov'u çalıştırmak ve gcov akışını açmak (collect), filtreleme
 (scope).
 
-**İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
+**İlişki:** core ve support'a bağımlı. cli buna bağımlı.
 
-Durum: M1 — `json.hpp` (kendi okuyucumuz), `gcov_json.hpp` (satır, dal,
+Durum: M1 — `gcov_json.hpp` (satır, dal,
 fonksiyon; koşullar M3), `gcov --stdout --json-format`
 (`docs/decisions/0002`).

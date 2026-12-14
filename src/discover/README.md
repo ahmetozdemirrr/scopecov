@@ -12,8 +12,9 @@ case'ler.
 
 **Girmez:** testleri koşmak (collect), kapsam verisini yorumlamak.
 
-**İlişki:** hiçbir analiz modülüne bağımlı değil; test ve yol listeleri
+**İlişki:** yalnızca support'a bağımlı; test ve yol listeleri
 üretir. cli buna, collect onun ürettiği test tanımlarına dayanır.
 
-Durum: M1 — `notes.hpp` (`.gcno` taraması); compile_commands ve test
-adaptörleri M2 (`docs/decisions/0007`).
+Durum: M2 — `notes.hpp` (`.gcno` taraması), `ctest.hpp` (CTest testleri,
+çalışma dizini ve ortamıyla), `cases.hpp` (doctest/gtest/catch2 case listesi
+ve tek case argümanları). compile_commands okuma henüz yok.

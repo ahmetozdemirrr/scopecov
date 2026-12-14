@@ -1,7 +1,7 @@
 #include "parse/gcov_json.hpp"
 
 #include "core/path.hpp"
-#include "parse/json.hpp"
+#include "support/json.hpp"
 
 namespace scopecov {
 

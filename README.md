@@ -16,7 +16,45 @@ veren bir ön izleme aracıdır (`docs/limitations.md`).
 
 ## Durum
 
-Erken aşama. M1 tamam: yerel gcov verisinden hedefli terminal raporu.
+Erken aşama. M2 tamam: testleri tek tek (ya da case case) koşturup her
+satırı hangi testin kapsadığını gösterir.
+
+```yaml
+# scopecov.yaml (ayrıntı: docs/config.md)
+build:
+  dir: build
+tests:
+  - ctest: unit_tests
+    framework: doctest
+scope:
+  - src/sign.c@sign
+```
+
+```sh
+scopecov list --config scopecov.yaml            # koşulacak testler
+scopecov run --config scopecov.yaml --lines --json report.json
+```
+
+```
+src/sign.c@sign
+  lines              5/6   83.3%
+  branches           3/4   75.0%
+  functions          1/1  100.0%
+  uncovered  7
+  tests
+    unit_tests/positive                  3/6 lines
+    unit_tests/negative                  4/6 lines
+  line     count  tests
+     1         2  unit_tests/positive, unit_tests/negative
+     3         2  unit_tests/positive, unit_tests/negative
+     4         1  unit_tests/positive
+     5         1  unit_tests/negative
+     6         1  unit_tests/negative
+     7         0
+```
+
+JSON raporu: `docs/json-report.md`. Testleri kendiniz koştuysanız, derleme
+dizinindeki veriden yalnızca rapor da alınabilir:
 
 ```sh
 # Proje --coverage ile derlenip testler koşulduktan sonra:
@@ -40,7 +78,7 @@ dosyadır. Ayrıntı: `scopecov --help`.
 | Aşama | İçerik |
 |---|---|
 | M1 | Yerel gcov JSON okuma, kapsam filtresi, terminal raporu |
-| M2 | Test ve case başına kapsam, birleştirme |
+| M2 | Test ve case başına kapsam, birleştirme, JSON raporu |
 | M3 | Koşul/MC/DC (GCC ≥ 14) |
 | M4 | Uzak hedef adaptörleri (komut tabanlı, gcov akışı) |
 | M5 | HTML raporu, VS Code eklentisi |

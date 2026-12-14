@@ -1,31 +1,55 @@
 #include "aggregate/merge.hpp"
+#include "aggregate/runs.hpp"
+#include "cli/config.hpp"
+#include "cli/plan.hpp"
 #include "collect/gcov.hpp"
+#include "collect/run.hpp"
 #include "discover/notes.hpp"
 #include "parse/gcov_json.hpp"
+#include "report/json.hpp"
 #include "report/terminal.hpp"
 #include "scope/target.hpp"
 
 #include <scopecov/version.hpp>
 
+#include <algorithm>
+#include <atomic>
+#include <charconv>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iostream>
+#include <mutex>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 namespace {
 
 constexpr std::string_view usage = R"(Usage: scopecov [--version | --help]
+       scopecov run --config FILE [--test NAME]... [--jobs N] [--json FILE] [--lines]
+       scopecov list --config FILE
        scopecov report (--build-dir DIR | --gcov-json FILE) --target SPEC...
                        [--gcov PATH] [--root DIR]
 
 Targeted gcov coverage for a chosen set of files, line ranges and functions.
 
 Commands:
-  report       Print the line, branch and function coverage of each target
+  run          Run each test (or test case) of the config on its own and report
+               the coverage of the scope, with the tests that covered each line
+  list         Print the tests that run would run
+  report       Print the line, branch and function coverage of each target,
+               from the coverage data already in a build directory
+
+Run options:
+  --config FILE  The config (YAML, see docs/config.md)
+  --test NAME    Run only this test, or the cases of this entry; repeatable
+  --jobs N       Tests run at once (default: collect.jobs of the config, or 1)
+  --json FILE    Also write the report as JSON (docs/json-report.md)
+  --lines        List every line of the scope with its count and tests
 
 Report options:
   --build-dir DIR   Directory searched for .gcno/.gcda files (run gcov on them)
@@ -103,6 +127,173 @@ int report(const std::vector<std::string_view> &args) {
     return 0;
 }
 
+namespace fs = std::filesystem;
+
+fs::path as_path(const std::string &utf8) {
+    return fs::path(std::u8string(utf8.begin(), utf8.end()));
+}
+
+scopecov::Config load_config(const std::string &path) {
+    const fs::path file = fs::absolute(path);
+    const std::u8string dir = file.parent_path().generic_u8string();
+    return scopecov::parse_config(read_file(path), std::string(dir.begin(), dir.end()));
+}
+
+// The config's scratch directory, emptied first and removed when done: what
+// it holds (copies of .gcno files, and .gcda) would otherwise be counted again
+// by a report on the build directory it may lie in.
+class WorkDir {
+public:
+    explicit WorkDir(const std::string &path) : path_(as_path(path)) { fs::remove_all(path_); }
+    ~WorkDir() {
+        std::error_code ignored;
+        fs::remove_all(path_, ignored);
+    }
+    WorkDir(const WorkDir &) = delete;
+    WorkDir &operator=(const WorkDir &) = delete;
+    const fs::path &path() const { return path_; }
+
+private:
+    fs::path path_;
+};
+
+std::vector<scopecov::PlannedTest> planned(const scopecov::Config &config, const WorkDir &work) {
+    std::vector<scopecov::CtestTest> ctest;
+    if (scopecov::needs_ctest(config)) {
+        ctest = scopecov::list_ctest(config.ctest, config.build_dir);
+    }
+    // Listing cases runs the tests; their coverage data must not reach the build tree.
+    const auto list = [&work](const scopecov::Command &command) {
+        return scopecov::run_with_prefix(command, work.path() / "list");
+    };
+    return scopecov::plan_tests(config, ctest, list);
+}
+
+// The scope's coverage from the given .gcno files and the .gcda beside them.
+std::vector<scopecov::TargetCoverage> coverage_of(const scopecov::Config &config,
+                                                  const std::vector<fs::path> &notes) {
+    if (notes.empty()) {
+        return scopecov::select({}, config.scope, config.root);
+    }
+    const scopecov::GcovOutput output = scopecov::run_gcov(config.gcov, notes);
+    return scopecov::select(scopecov::merge(scopecov::parse_gcov_json(output.json)), config.scope,
+                            config.root);
+}
+
+struct RunOptions {
+    std::string config;
+    std::vector<std::string> tests;
+    unsigned jobs = 0;
+    std::string json;
+    bool lines = false;
+};
+
+RunOptions run_options(const std::vector<std::string_view> &args, bool list) {
+    RunOptions options;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        const std::string_view option = args[i];
+        if (option == "--lines" && !list) {
+            options.lines = true;
+            continue;
+        }
+        if (i + 1 == args.size()) {
+            throw UsageError("missing value for " + std::string(option));
+        }
+        const std::string value(args[++i]);
+        if (option == "--config") {
+            options.config = value;
+        } else if (option == "--test" && !list) {
+            options.tests.push_back(value);
+        } else if (option == "--jobs" && !list) {
+            const auto [end, error] =
+                std::from_chars(value.data(), value.data() + value.size(), options.jobs);
+            if (error != std::errc() || end != value.data() + value.size() || options.jobs == 0) {
+                throw UsageError("--jobs needs a positive number");
+            }
+        } else if (option == "--json" && !list) {
+            options.json = value;
+        } else {
+            throw UsageError("unknown option " + std::string(option));
+        }
+    }
+    if (options.config.empty()) {
+        throw UsageError("give --config");
+    }
+    return options;
+}
+
+int list_command(const std::vector<std::string_view> &args) {
+    const RunOptions options = run_options(args, true);
+    const scopecov::Config config = load_config(options.config);
+    const WorkDir work(config.work);
+    for (const scopecov::PlannedTest &test : planned(config, work)) {
+        std::cout << test.name << '\n';
+    }
+    return 0;
+}
+
+int run_command(const std::vector<std::string_view> &args) {
+    const RunOptions options = run_options(args, false);
+    const scopecov::Config config = load_config(options.config);
+    const WorkDir work_dir(config.work);
+    const fs::path &work = work_dir.path();
+    const auto notes = scopecov::find_notes(config.build_dir);
+    if (notes.empty()) {
+        throw std::runtime_error("no .gcno files under " + config.build_dir +
+                                 ": build with --coverage first");
+    }
+    const auto tests = scopecov::filter_tests(planned(config, work_dir), options.tests);
+
+    // Every line of the scope, with no counts.
+    const auto baseline = coverage_of(config, scopecov::mirror_notes(notes, work / "none", false));
+
+    std::vector<scopecov::TestRun> runs(tests.size());
+    std::vector<std::string> failures(tests.size());
+    std::atomic<std::size_t> next = 0;
+    std::size_t done = 0;
+    std::mutex progress;
+    const auto worker = [&] {
+        for (std::size_t i = next++; i < tests.size(); i = next++) {
+            const fs::path prefix = work / "runs" / std::to_string(i);
+            runs[i].name = tests[i].name;
+            try {
+                runs[i].status = scopecov::run_with_prefix(tests[i].command, prefix).status;
+                runs[i].targets = coverage_of(config, scopecov::mirror_notes(notes, prefix, true));
+            } catch (const std::exception &error) {
+                failures[i] = error.what();
+            }
+            const std::lock_guard lock(progress);
+            std::cerr << std::format("[{}/{}] {}", ++done, tests.size(), tests[i].name)
+                      << (runs[i].status == 0 ? "" : std::format("  exit {}", runs[i].status))
+                      << '\n';
+        }
+    };
+    const std::size_t jobs = std::min<std::size_t>(options.jobs ? options.jobs : config.jobs,
+                                                   std::max<std::size_t>(tests.size(), 1));
+    std::vector<std::jthread> threads;
+    for (std::size_t j = 1; j < jobs; ++j) {
+        threads.emplace_back(worker);
+    }
+    worker();
+    threads.clear();
+    for (const std::string &failure : failures) {
+        if (!failure.empty()) {
+            throw std::runtime_error(failure);
+        }
+    }
+
+    const auto targets = scopecov::combine(baseline, runs);
+    scopecov::write_terminal(std::cout, targets, runs, options.lines);
+    if (!options.json.empty()) {
+        std::ofstream file(as_path(options.json), std::ios::binary);
+        scopecov::write_json(file, targets, runs);
+        if (!file) {
+            throw std::runtime_error("cannot write " + options.json);
+        }
+    }
+    return 0;
+}
+
 int run(const std::vector<std::string_view> &args) {
     if (args.size() == 1 && args[0] == "--version") {
         std::cout << "scopecov " << scopecov::version << '\n';
@@ -114,6 +305,12 @@ int run(const std::vector<std::string_view> &args) {
     }
     if (!args.empty() && args[0] == "report") {
         return report({args.begin() + 1, args.end()});
+    }
+    if (!args.empty() && args[0] == "run") {
+        return run_command({args.begin() + 1, args.end()});
+    }
+    if (!args.empty() && args[0] == "list") {
+        return list_command({args.begin() + 1, args.end()});
     }
     throw UsageError(args.empty() ? "no command" : "unknown command " + std::string(args[0]));
 }

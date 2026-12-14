@@ -22,3 +22,14 @@ add_test(NAME integration.report
         -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/report
         -P ${CMAKE_CURRENT_SOURCE_DIR}/report.cmake)
+
+add_test(NAME integration.run
+    COMMAND ${CMAKE_COMMAND}
+        -DSCOPECOV=$<TARGET_FILE:scopecov>
+        -DGCC=${SCOPECOV_TEST_GCC}
+        -DGXX=${CMAKE_CXX_COMPILER}
+        -DGCOV=${SCOPECOV_TEST_GCOV}
+        -DDOCTEST=${PROJECT_SOURCE_DIR}/tests/third_party
+        -DFIXTURES=${PROJECT_SOURCE_DIR}/tests/fixtures
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/run
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/run.cmake)

@@ -16,6 +16,7 @@ Seçilen testleri koşturup her test ya da case için ayrı ham kapsam verisi
 **Girmez:** gcov JSON'unu yorumlamak (parse), herhangi bir analiz, test
 keşfi (discover).
 
-**İlişki:** hiçbir analiz modülüne bağımlı değil. cli buna bağımlı.
+**İlişki:** yalnızca support'a bağımlı. cli buna bağımlı.
 
-Durum: M1 — `gcov.hpp` (gcov'u çalıştırır); `local` M2, `command` M4.
+Durum: M2 — `gcov.hpp` (gcov'u çalıştırır), `run.hpp` (`GCOV_PREFIX` ile
+koşum, `.gcno` kopyalarını `.gcda`'ların yanına koyma); `command` M4.

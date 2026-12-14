@@ -10,5 +10,6 @@ satır/dal/MC/DC özet sayıları.
 
 **İlişki:** yalnızca core'a bağımlı. report ve cli buna bağımlı.
 
-Durum: M1 — `merge.hpp` (aynı dosyanın girdilerini toplar), `summary.hpp`.
-Test başına kapsam ve fark M2.
+Durum: M2 — `merge.hpp` (aynı dosyanın girdilerini toplar), `summary.hpp`,
+`runs.hpp` (test koşumlarını birleştirir, satır başına testleri tutar). Fark
+M2.1.
