@@ -1,32 +1,34 @@
-#include "scopecov/version.hpp"
+#include <scopecov/version.hpp>
 
 #include <iostream>
 #include <string_view>
 
 namespace {
 
-constexpr std::string_view usage = R"(Usage: scopecov [option]
+constexpr std::string_view usage = R"(Usage: scopecov [--version | --help]
 
-Targeted coverage analysis on top of gcov data (early stage: no analysis yet).
+Targeted gcov coverage for a chosen set of files and line ranges.
+Early stage: no analysis commands yet.
 
 Options:
-  -h, --help     Show this help and exit
-  -v, --version  Show version and exit
+  --version  Print the version and exit
+  --help     Print this help and exit
 )";
 
 } // namespace
 
 int main(int argc, char *argv[]) {
-    const std::string_view arg = argc > 1 ? argv[1] : "--help";
-
-    if (argc == 2 && (arg == "--version" || arg == "-v")) {
-        std::cout << "scopecov " << scopecov::version << '\n';
-        return 0;
+    if (argc == 2) {
+        const std::string_view arg = argv[1];
+        if (arg == "--version") {
+            std::cout << "scopecov " << scopecov::version << '\n';
+            return 0;
+        }
+        if (arg == "--help") {
+            std::cout << usage;
+            return 0;
+        }
     }
-    if (argc <= 2 && (arg == "--help" || arg == "-h")) {
-        std::cout << usage;
-        return 0;
-    }
-    std::cerr << "scopecov: unrecognized arguments\n\n" << usage;
+    std::cerr << usage;
     return 2;
 }

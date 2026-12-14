@@ -1,17 +1,12 @@
 # scripts
 
-Geliştiricilere yönelik yardımcı script'ler.
+Geliştirici yardımcı betikleri.
 
-## Buraya neler girer
-- Format kontrolü (`clang-format`), yerel CI benzetimi, fixture üretimi gibi
-  tekrar eden geliştirme görevleri
+**Girecek:** biçim denetimi (`clang-format --dry-run`), statik ikili derleme,
+`.vsix` içine platform ikililerini koyma.
 
-## Buraya neler GİRMEZ
-- Aracın çalışması için gereken kod (çekirdek `src/` altında)
-- Belirli bir uzak hedefe özgü script'ler (kullanıcı kendi deposunda tutar)
+**Girmez:** aracın parçası olan kod, CI tanımları (`.github/workflows/`).
 
-## İlişkiler
-- Neye bağımlı: derleme sistemi ve standart geliştirici araçları.
-- Kim bağımlı: geliştiriciler; ileride CI.
+**İlişki:** hiçbir modül bunlara bağımlı değil.
 
 Durum: planlandı.

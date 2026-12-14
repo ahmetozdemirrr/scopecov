@@ -1,31 +1,28 @@
-# Örnek kapsam hedefi. FORMAT HENÜZ KESİN DEĞİL (bkz. docs/decisions/0003).
+# YAML alt kümesi: docs/decisions/0002-json-and-config.md (anchor, tag yok).
 
-target:
-  name: parser-error-paths
-  files:
-    - path: src/parser.c
-      lines: [120-185, 240-260]
-    - path: src/lexer.c          # satır aralığı yoksa tüm dosya
+name: parser-hedefi
 
-tests:
-  # Her test ayrı çalıştırılır; test başına kapsam bu ayrımla elde edilir.
-  - name: empty-input
-    command: ./build/test_parser --case empty
-  - name: malformed-header
-    command: ./build/test_parser --case malformed
+build:
+  dir: build                   # .gcno'lar ve compile_commands.json
+  # gcov: /opt/toolchain/bin/arm-none-eabi-gcov   # yoksa derleyiciden türetilir
+
+tests:                         # boşsa: CTest'teki bütün testler
+  - ctest: parser_tests        # CTest testi
+    cases: [Parser.Empty, Parser.Nested]   # framework adaptörüyle case'ler
+  - name: smoke                # açık komut
+    run: ./build/app --self-test
+
+scope:                         # hedef bölge
+  - file: src/parser.c
+    lines: [120-188, 240-260]
+  - file: src/lexer.c
+    functions: [next_token]
+  - file: src/util.c           # dosyanın tamamı
 
 collect:
-  adapter: local                 # local | tftp | command (M4)
-  gcov: gcov-14
-
-# Uzak hedef örneği (M4). Komutlar hedefe özgüdür ve tamamen kullanıcı
-# tarafından tanımlanır; scopecov bunları yalnızca sırasıyla çalıştırır.
-# collect:
-#   adapter: command
-#   reset: ./scripts/target-reset-counters.sh
-#   run:   ./scripts/target-run.sh {test}
-#   fetch: ./scripts/target-fetch-gcda.sh {output_dir}
+  adapter: local               # local | command
+  jobs: 4
 
 report:
-  formats: [terminal]            # terminal | json | html
-  conditions: true               # GCC >= 14, -fcondition-coverage gerekir
+  metrics: [line, branch, mcdc]
+  per_test: true

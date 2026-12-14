@@ -1,17 +1,14 @@
 # src/parse
 
-`gcov --json-format` çıktısını okuyup `core` modeline çevirir.
+`gcov --json-format` çıktısını okuyup core modeline çevirir.
 
-## Buraya neler girer
-- gcov JSON şemasının okunması (satır, dal; GCC ≥ 14 ile koşul alanları)
-- Şema sürümü kontrolü ve anlaşılır hata mesajları
+**Girer:** gcov JSON okuyucu (satır, dal, GCC ≥ 14 ile `conditions`),
+biçim sürümü denetimi.
 
-## Buraya neler GİRMEZ
-- gcov'u çalıştırmak veya `.gcda` toplamak (`collect`)
-- Hedef filtreleme (`scope`)
+**Girmez:** gcov'u çalıştırmak ve gcov akışını açmak (collect), filtreleme
+(scope).
 
-## İlişkiler
-- Neye bağımlı: yalnızca `core`.
-- Kim bağımlı: `cli`.
+**İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
 
-Durum: planlandı (JSON kütüphanesi için bkz. ADR 0002).
+Durum: planlandı. Kendi JSON okuyucumuz, `gcov --stdout --json-format`
+(`docs/decisions/0002`).

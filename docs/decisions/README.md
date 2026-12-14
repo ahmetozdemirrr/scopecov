@@ -1,40 +1,30 @@
 # Karar kayıtları (ADR)
 
-Mimari ve bağımlılık kararları burada, her biri ayrı bir dosyada tutulur.
+Her önemli karar bir dosyada durur: `NNNN-kisa-ad.md`, numara artarak
+verilir, kayıt silinmez. Karar değişirse yeni bir ADR yazılır, eskisinin
+durumu "yerini aldı: NNNN" olur.
 
-## Format
+Şablon:
 
-Dosya adı: `NNNN-kisa-baslik.md` (sıra numarası artarak gider, geri kullanılmaz).
+```
+# NNNN. Başlık
+Durum: açık | önerildi | kabul edildi | reddedildi | yerini aldı: NNNN
+Tarih: YYYY-AA-GG
 
-```markdown
-# NNNN: Başlık
-
-- Durum: Açık | Kabul edildi | Reddedildi | Yerini aldı: NNNN
-- Tarih: YYYY-AA-GG
-
-## Bağlam
-Neden bir karar gerekiyor, hangi kısıtlar var.
-
-## Seçenekler
-Değerlendirilen alternatifler, artı ve eksileriyle.
-
-## Karar
-Seçilen seçenek ve gerekçesi (açık kararlarda boş kalır).
-
-## Sonuçlar
-Kararın getirdiği yükümlülükler ve takaslar.
+## Bağlam      Neden karar gerekiyor, kısıtlar
+## Seçenekler  Her biri için artı / eksi
+## Karar       Açıksa: karar için ne bekleniyor
+## Sonuçlar    Bu kararla neyi kabul ediyoruz
 ```
 
-## Kurallar
-- Kabul edilmiş bir ADR değiştirilmez; yeni bir ADR ile yerine geçilir.
-- Açık bir karar, onu gerektiren kilometre taşından önce kapatılmalıdır.
-
-## Dizin
-
-| No | Başlık | Durum |
-|----|--------|-------|
-| 0001 | Çekirdek dil ve derleme sistemi | Kabul edildi |
-| 0002 | JSON okuma | Açık |
-| 0003 | Yapılandırma formatı ve okuyucu | Açık |
-| 0004 | Test framework | Açık |
-| 0005 | Lisans | Açık |
+| No | Konu | Durum |
+|---|---|---|
+| 0001 | Çekirdek dili: C++20 | kabul edildi |
+| 0002 | YAML alt kümesi + kendi JSON okuyucumuz | kabul edildi |
+| 0003 | Test framework'ü: doctest | kabul edildi |
+| 0004 | Lisans: MIT | kabul edildi |
+| 0005 | VS Code Testing + Test Coverage API | önerildi |
+| 0006 | Test/case başına ayrı süreç ve `GCOV_PREFIX` | önerildi |
+| 0007 | Proje ve test keşfi (adaptörler) | önerildi |
+| 0008 | Uzak hedefler: komut adaptörü + gcov akışı | önerildi |
+| 0009 | Değişen kaynak kod | önerildi |

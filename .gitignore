@@ -1,7 +1,9 @@
 # Build
 build/
+build-*/
 out/
 cmake-build-*/
+compile_commands.json
 
 # Coverage artifacts
 *.gcda
@@ -12,11 +14,12 @@ cmake-build-*/
 # IDE / editor
 .vscode/
 .idea/
+*.code-workspace
 *.swp
 *~
 .cache/
-compile_commands.json
 
-# Extension (future)
+# Extension
 extensions/vscode/node_modules/
 extensions/vscode/out/
+*.vsix

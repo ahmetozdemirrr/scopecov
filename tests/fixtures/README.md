@@ -1,18 +1,14 @@
 # tests/fixtures
 
-Entegrasyon testlerinde `--coverage` ile derlenecek küçük C örnekleri.
+`--coverage` (ve MC/DC için `-fcondition-coverage`) ile derlenecek küçük C
+örnekleri. Her örnek tek bir durumu gösterir: dallar, kısa devreli koşullar,
+inline fonksiyon, birden çok dosya.
 
-## Buraya neler girer
-- Her biri belirli bir kapsam durumunu gösteren küçük `.c` dosyaları
-  (ör. kısmen kapsanan dal, çok koşullu karar, hiç çağrılmayan fonksiyon)
-- Gerekirse beklenen sonuç dosyaları
+**Girer:** C kaynakları ve her biri için kısa bir açıklama.
 
-## Buraya neler GİRMEZ
-- Derleme çıktıları (`*.gcno`, `*.gcda`, `*.gcov`; `.gitignore` dışlar)
-- Gerçek projelerden kopyalanmış kod
+**Girmez:** üretilmiş `.gcno`/`.gcda`/`.gcov` dosyaları (derlemede oluşur,
+`.gitignore`'da).
 
-## İlişkiler
-- Neye bağımlı: hiçbir şey (bağımsız C kaynakları).
-- Kim bağımlı: `integration/`.
+**İlişki:** `integration/` testleri bunları kullanır.
 
 Durum: planlandı.

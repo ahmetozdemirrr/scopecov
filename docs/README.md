@@ -1,19 +1,15 @@
 # docs
 
-Projenin tasarım, kapsam ve karar dokümanları.
+Projenin tasarım ve karar belgeleri.
 
-## Buraya neler girer
-- `architecture.md`: katmanlar ve veri akışı
-- `roadmap.md`: kilometre taşları (M1–M5)
-- `limitations.md`: aracın neyi garanti etmediği
-- `decisions/`: ADR formatında karar kayıtları
+| Belge | İçerik |
+|---|---|
+| `architecture.md` | Katmanlar, veri akışı, adaptörler |
+| `roadmap.md` | M1–M5 aşamaları |
+| `limitations.md` | gcov ile neyin ölçülemediği, MC/DC ve optimizasyon notları |
+| `decisions/` | ADR formatında karar kayıtları |
 
-## Buraya neler GİRMEZ
-- Kod veya kod üreten şablonlar
-- Kullanıcı örnekleri (bunlar `examples/` altında)
-- Bir modülün iç ayrıntıları (bunlar ilgili `src/<modül>/README.md` içinde)
+Buraya kullanıcı kılavuzu girmez; o, özellikler çıktıkça kök `README.md` ve
+eklentinin kendi belgesine yazılır.
 
-## İlişkiler
-Kod hiçbir şekilde buraya bağımlı değil. Mimari ya da bağımlılık kuralını
-değiştiren her değişiklik, aynı commit'te bu dokümanları ve gerekiyorsa yeni
-bir ADR'yi güncellemelidir.
+Durum: tasarım belgeleri taslak.

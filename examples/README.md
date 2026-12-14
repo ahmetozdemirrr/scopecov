@@ -1,18 +1,13 @@
 # examples
 
-Kullanıcıya yönelik örnek yapılandırmalar ve kullanım senaryoları.
+Kullanım örnekleri: kapsam hedefi dosyaları ve (ileride) örnek projeler.
 
-## Buraya neler girer
-- `scope.example.yaml`: örnek kapsam hedefi tanımı
-  (**format henüz kesin değil**, bkz. ADR 0003)
-- İleride: küçük örnek projeler ve komut dizileri
+**Girer:** `scope.example.yaml` gibi örnek yapılandırmalar; uzak hedef için
+komut adaptörü örnekleri.
 
-## Buraya neler GİRMEZ
-- Test fixture'ları (`tests/fixtures/`)
-- Belirli bir kuruma veya ortama özgü yapılandırmalar
+**Girmez:** test verisi (`tests/fixtures/`).
 
-## İlişkiler
-- Neye bağımlı: yapılandırma formatı (`scope`, `collect`).
-- Kim bağımlı: dokümantasyon; ileride entegrasyon testleri örnekleri doğrulayabilir.
+**İlişki:** biçimi scope, discover ve collect modülleri okur: YAML alt kümesi
+(`docs/decisions/0002`).
 
 Durum: taslak.

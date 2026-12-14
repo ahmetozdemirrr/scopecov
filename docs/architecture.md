@@ -1,52 +1,45 @@
 # Mimari
 
-> Durum: planlandı. Bu doküman hedeflenen tasarımı anlatır; henüz kod yok.
-
 ## Veri akışı
 
 ```
-collect ──► parse ──► scope filter ──► aggregate ──► report
- (ham        (gcov      (yalnızca        (test başına    (terminal,
- .gcda /     JSON →     hedef dosya      birleştirme,    JSON, HTML)
- JSON)       core       ve satır         fark alma)
-             modeli)    aralıkları)
+discover ──► collect ──► parse ──► scope filter ──► aggregate ──► report
+(proje,      (test başına  (model)   (hedef bölge)    (birleştirme,   (terminal,
+ testler)     ham veri)                                 test→satır,     JSON, HTML)
+                                                        fark)
 ```
 
-1. **collect**: Testleri koşturur ve ham kapsam verisini toplar. Yerelde bu,
-   `.gcda` dosyalarını üretip `gcov --json-format` çalıştırmaktır. Uzak
-   hedeflerde (gömülü kart, QEMU) sayaçları sıfırlama ve veriyi çekme
-   komutları yapılandırma dosyasından okunur; adaptör yalnızca bu komutları
-   çalıştırır ve dosyaları yerel bir dizine getirir.
-2. **parse**: gcov JSON çıktısını okuyup `core` veri modeline çevirir.
-3. **scope**: Kapsam hedefini (dosya + satır aralıkları) okur ve modeli
-   yalnızca bu bölgeye indirger.
-4. **aggregate**: Test başına sonuçları birleştirir, testler veya çalıştırmalar
-   arasında fark alır.
-5. **report**: Sonucu terminale, JSON'a veya HTML'e yazar.
+| Katman | Girdi | Çıktı |
+|---|---|---|
+| discover | Çalışma alanı, yapılandırma | `.gcno` dizinleri, test listesi (test ve case) |
+| collect | Seçilen testler | Test/case başına ayrı `.gcda` ağacı |
+| parse | `gcov --json-format` çıktısı | core veri modeli (dosya, fonksiyon, satır, dal, koşul) |
+| scope | Model + kapsam hedefi | Yalnızca hedef bölge |
+| aggregate | Test başına modeller | Birleşik sonuç, test → satır eşlemesi, fark |
+| report | Birleşik sonuç | Terminal / JSON / HTML |
 
-## Katmanlar
+`cli` bu katmanları sırayla çağırır. Bağımlılık kuralları: `src/README.md`.
 
-| Katman | Modül | Rol |
-|--------|-------|-----|
-| Model | `core` | Dosya, satır, dal, koşul; saf veri ve küçük yardımcılar |
-| Analiz | `parse`, `scope`, `aggregate` | Modeli üretir, süzer, birleştirir |
-| Çıktı | `report` | Modeli kullanıcıya sunar |
-| G/Ç | `collect` | Süreç çalıştırma, dosya taşıma; analizden habersiz |
-| Giriş | `cli` | Argümanları okur, modülleri birbirine bağlar |
+## Neyin kullanıcıya özel olduğu
 
-Bağımlılık kuralları: [src/README.md](../src/README.md).
+Her proje farklıdır; scopecov hiçbirini varsaymaz, adaptörle karşılar:
 
-## Tasarım ilkeleri
+| Değişen | Nasıl karşılanır | Karar |
+|---|---|---|
+| Derleme sistemi | scopecov derlemez. `.gcno` yerleri `compile_commands.json`'dan ya da dizin taramasından bulunur | 0007 |
+| Testler | CTest listesi, framework adaptörü (GoogleTest, Catch2, doctest) ya da yapılandırmadaki komut listesi | 0007 |
+| Hedef | Yerel süreç; uzak hedef için komut adaptörü | 0008 |
+| Kaynağın değişmesi | Hedef, satır aralığı ya da fonksiyon adıyla tanımlanır; eski derleme algılanır | 0009 |
 
-- **Analiz saf, G/Ç kenarda.** `parse`, `scope`, `aggregate` ve `report`
-  süreç başlatmaz, ağ kullanmaz; böylece fixture verisiyle birim testi kolaydır.
-- **Hedef dışı veri erken atılır.** Filtre, birleştirmeden önce uygulanır.
-- **Adaptörler geneldir.** Uzak hedefe özgü bilgi koda değil, yapılandırmaya
-  girer.
+## Test başına veri (yerel)
 
-## Test başına kapsam
+Her test (ya da case) ayrı bir süreçte, kendi `GCOV_PREFIX` dizinine yazarak
+koşar; böylece `.gcda`'lar karışmaz ve testler paralel koşabilir. Ayrıntı:
+`decisions/0006-per-test-data.md`.
 
-Her test ayrı bir çalıştırma olarak koşturulur; çalıştırmadan önce sayaçlar
-sıfırlanır (yerelde `.gcda` silinir, uzakta yapılandırılmış sıfırlama komutu
-çalışır), sonrasında veri toplanır. Tek süreçte birden çok test varsa
-`__gcov_reset()` / `__gcov_dump()` kancaları seçenek olarak değerlendirilecek.
+## Çekirdek ve eklenti
+
+Çekirdek (`scopecov` ikilisi) analiz yapar, arayüz bilmez; komut satırından
+ve CI'da tek başına çalışır. VS Code eklentisi testleri ve kod bloklarını
+seçtirir, çekirdeği çağırır, sonucu VS Code'un kendi kapsam görünümünde
+gösterir (ADR 0005).

@@ -1,17 +1,13 @@
 # src/report
 
-Analiz sonucunu kullanıcıya sunar.
+Birleşik sonucu biçimlendirir: terminal, JSON (eklentinin okuyacağı) ve
+HTML.
 
-## Buraya neler girer
-- Terminal raporu (M1), JSON raporu (M2), statik HTML raporu (M5)
-- Raporda kullanılan MC/DC yönteminin (masking) belirtilmesi
+**Girer:** raporlayıcılar ve JSON rapor şeması.
 
-## Buraya neler GİRMEZ
-- Hesaplama: yüzdeler ve birleştirme `core` / `aggregate` tarafından sağlanır
-- VS Code eklentisi (`extensions/vscode`, JSON raporunu tüketir)
+**Girmez:** hesap (aggregate), süzme (scope), kaynak dosyayı vurgulama
+(eklentinin işi).
 
-## İlişkiler
-- Neye bağımlı: `core`, `aggregate`.
-- Kim bağımlı: `cli`.
+**İlişki:** core ve aggregate'e bağımlı. cli buna bağımlı.
 
-Durum: planlandı.
+Durum: planlandı (M1 terminal, M2 JSON, M5 HTML).

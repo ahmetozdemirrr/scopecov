@@ -1,18 +1,13 @@
 # src/scope
 
-Kapsam hedefini tanımlar ve modeli yalnızca bu bölgeye indirger.
+Kapsam hedefinin tanımı ve modelin bu hedefe göre süzülmesi.
 
-## Buraya neler girer
-- Hedef tanımı: dosya yolları + satır aralıkları
-- Yol normalleştirme ve eşleştirme, aralık kesişimi
-- Filtre: `core` modeli → yalnızca hedef bölgeyi içeren model
+**Girer:** hedef tipi (dosya + satır aralıkları, ileride fonksiyon adı),
+hedef dosyasının okunması, yol eşleştirme (göreli/mutlak, Windows/Linux
+ayraçları), süzme.
 
-## Buraya neler GİRMEZ
-- Yapılandırma dosyası formatının ayrıştırılması (format kararı: ADR 0003)
-- Kapsam yüzdesi hesaplama ve raporlama
+**Girmez:** kapsam hesabı ve yüzde (aggregate), rapor biçimi (report).
 
-## İlişkiler
-- Neye bağımlı: yalnızca `core`.
-- Kim bağımlı: `cli`.
+**İlişki:** yalnızca core'a bağımlı. cli buna bağımlı.
 
-Durum: planlandı.
+Durum: planlandı. Hedef dosyası YAML alt kümesi (`docs/decisions/0002`).

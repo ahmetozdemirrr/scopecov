@@ -1,18 +1,13 @@
 # src/aggregate
 
-Birden çok çalıştırmanın sonuçlarını birleştirir ve karşılaştırır.
+Test başına sonuçları birleştirir, test → satır eşlemesini ve iki koşum
+arasındaki farkı çıkarır.
 
-## Buraya neler girer
-- Test başına sonuçların birleştirilmesi
-- Satır → onu kapsayan testler eşlemesi
-- İki çalıştırma arasında fark (yeni kapsanan / kapsamı kaybolan)
+**Girer:** birleştirme (sayaç toplamı), test başına kapsam, fark,
+satır/dal/MC/DC özet sayıları.
 
-## Buraya neler GİRMEZ
-- Ham veri okuma (`parse`) veya hedef filtreleme (`scope`)
-- Çıktı biçimlendirme (`report`)
+**Girmez:** veri toplama, biçimlendirme, dosyaya yazma.
 
-## İlişkiler
-- Neye bağımlı: yalnızca `core`.
-- Kim bağımlı: `report`, `cli`.
+**İlişki:** yalnızca core'a bağımlı. report ve cli buna bağımlı.
 
-Durum: planlandı (M2).
+Durum: planlandı.

@@ -1,41 +1,39 @@
 # Sınırlar
 
-scopecov geliştirme sırasında hızlı geri bildirim için tasarlanmıştır.
-**Sertifikasyon kanıtı üretmez.** Aşağıdaki farklar bilinçli olarak kabul edilir.
+scopecov bir ön izleme aracıdır. Aşağıdakiler bilinçli olarak kapsam dışıdır
+ya da gcov'un yapısından gelir.
 
-## gcov ve ticari kapsam araçları
+## gcov ile ticari araçların farkı
 
-- **Araç yeterliliği yok.** Güvenlik kritik standartlar (ör. DO-178C,
-  ISO 26262) kapsam aracının nitelendirilmesini ister. gcov ve scopecov için
-  böyle bir nitelendirme paketi yoktur.
-- **Kaynak değil, derleyici seviyesi ölçüm.** gcov, derleyicinin ürettiği
-  temel bloklar ve kenarlar üzerinden sayar. Dallar kaynak koddaki karar
-  noktalarına birebir karşılık gelmeyebilir: istisna yolları, kısa devre
-  değerlendirme ve derleyicinin eklediği kontroller ek dal olarak görünür.
-- **Nesne kodu kapsamı yok.** Kaynak ile makine kodu arasındaki izlenebilirlik
-  analizi yapılmaz.
+- gcov derleyicinin ürettiği nesne kodunu sayar; kaynağı kendisi
+  enstrümante eden ticari araçlar kaynak ifade düzeyinde ölçer. Satır ve dal
+  sayıları bu yüzden aynı kodda farklı çıkabilir.
+- gcov, aracın kendisi için sertifikasyon kanıtı (tool qualification) sunmaz.
+  Sertifikasyon kapsam kanıtı için nitelikli araç kullanılmalıdır.
+- Veri ve kontrol bağlaşımı analizi ve nesne kodu ile kaynak arasındaki
+  izlenebilirlik gcov ile ölçülmez.
 
-## MC/DC: masking yaklaşımı
+## MC/DC: masking
 
-GCC 14 ile gelen `-fcondition-coverage`, MC/DC'yi **masking** yöntemiyle
-ölçer: bir koşulun etkisi, diğer koşulların sonucu maskelediği durumlar
-dikkate alınarak değerlendirilir. Bazı süreçler **unique-cause** MC/DC
-bekler; bu, masking'den daha katıdır. Bu nedenle scopecov'un "tam MC/DC"
-dediği bir karar, unique-cause ölçütüne göre eksik olabilir. Raporlar
-kullanılan yöntemi açıkça belirtecektir.
+GCC'nin `-fcondition-coverage` seçeneği *masking* MC/DC uygular: bir koşulun
+etkisi, kısa devre ile maskelenen diğer koşullar dikkate alınarak gösterilir.
+*Unique-cause* MC/DC isteyen bir hedef için bu sonuç daha gevşektir. GCC bir
+karardaki koşul sayısını da sınırlar (64); daha fazlası ölçülmez.
 
-## Optimizasyonun kapsam verisine etkisi
+## Optimizasyon
 
-- `-O0` dışındaki seviyelerde satırlar birleşebilir, yeniden sıralanabilir
-  veya tamamen kaybolabilir; ölü kod elenir, sabit katlama dalları yok eder.
-- Satır içi açılan (inline) fonksiyonların sayaçları çağıran yere dağılabilir.
-- Bu nedenle kapsam ölçümü için `-O0 --coverage` önerilir. Farklı
-  optimizasyon seviyeleriyle derlenmiş çalıştırmaların birleştirilmesi
-  anlamlı sonuç vermeyebilir.
+- `-O0` dışında satırlar birleşir, kod taşınır, satır içi (inline) fonksiyon
+  çağıranın sayacına karışır; satır aralığı filtresi bu yüzden yanılabilir.
+  MC/DC için `-O0` kullanılmalıdır.
+- Çok iş parçacıklı kodda sayaçlar `-fprofile-update=atomic` olmadan eksik
+  sayılabilir.
+- Enstrümante kod daha büyük ve yavaştır; zamanlamaya duyarlı testler farklı
+  davranabilir.
 
-## Diğer
+## Kaynak ve derleme uyumu
 
-- Kapsam hedefi satır aralıklarıyla tanımlanır; kaynak değişince aralıklar
-  kayabilir. Hedefin güncel tutulması kullanıcının sorumluluğundadır.
-- Uzak hedeflerde sayaç verisinin bütünlüğü, kullanılan aktarım komutlarına
-  bağlıdır; scopecov veriyi doğrulamaya çalışır ama garanti veremez.
+- Sonuç, `.gcno`'yu üreten derlemedeki kaynağa aittir. Kaynak sonradan
+  değiştiyse satırlar kayar; scopecov bunu algılar ve yeniden derleme ister
+  (ADR 0009).
+- gcov, derleyiciyle aynı sürümden olmalıdır (çapraz derleyicide
+  toolchain'in kendi gcov'u).

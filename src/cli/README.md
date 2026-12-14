@@ -1,17 +1,13 @@
 # src/cli
 
-Komut satırı girişi: argümanları okur ve modülleri birbirine bağlar.
+Komut satırı girişi: argümanları okur, modülleri sırayla çağırır
+(collect → parse → scope → aggregate → report), çıkış kodunu döner.
 
-## Buraya neler girer
-- `main.cpp` (şu an yalnızca `--version` ve `--help`)
-- Argüman ayrıştırma, alt komutlar, çıkış kodları
+**Girer:** argüman ayrıştırma, alt komutlar, modüllerin bağlanması.
 
-## Buraya neler GİRMEZ
-- Analiz mantığı: CLI yalnızca modülleri çağırır, karar vermez
-- Rapor biçimlendirme (`report`)
+**Girmez:** analiz mantığı. Bir hesap burada yazılıyorsa yanlış yerdedir.
 
-## İlişkiler
-- Neye bağımlı: tüm modüller.
-- Kim bağımlı: hiçbir modül.
+**İlişki:** tüm modüllere bağımlı; ona kimse bağımlı değil. VS Code eklentisi
+çekirdeği bu ikili üzerinden çağırır.
 
-Durum: minimal iskelet mevcut; alt komutlar planlandı.
+Durum: `--version` ve `--help` var; diğer komutlar planlandı.

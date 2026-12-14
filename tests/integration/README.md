@@ -1,18 +1,15 @@
 # tests/integration
 
-Gerçek gcc + gcov ile uçtan uca senaryolar.
+Gerçek gcc + gcov ile uçtan uca senaryolar: `fixtures/` altındaki örneği
+`--coverage` ile derle, çalıştır, `scopecov` ile hedefli rapor al, beklenen
+sonuçla karşılaştır.
 
-## Buraya neler girer
-- `fixtures/` altındaki örnekleri `--coverage` ile derleyen, çalıştıran ve
-  `scopecov` çıktısını beklenen sonuçla karşılaştıran testler
-- GCC ≥ 14 gerektiren koşul/MC/DC senaryoları (eski derleyicide atlanır)
+**Girer:** senaryo betikleri/testleri ve beklenen raporlar. MC/DC
+senaryoları gcc ≥ 14 yoksa atlanır (CTest `SKIP_RETURN_CODE`).
 
-## Buraya neler GİRMEZ
-- Saf mantık testleri (`unit/`)
-- Ağ veya gerçek donanım gerektiren testler (uzak adaptörler ayrıca ele alınacak)
+**Girmez:** hedef donanım ya da QEMU gerektiren senaryolar.
 
-## İlişkiler
-- Neye bağımlı: `scopecov` ikilisi, sistemdeki gcc/gcov, `fixtures/`.
-- Kim bağımlı: CTest, CI.
+**İlişki:** `scopecov` ikilisine, `fixtures/`'a ve sistemdeki gcc/gcov'a
+bağımlı.
 
 Durum: planlandı.

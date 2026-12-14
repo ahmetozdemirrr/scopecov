@@ -1,17 +1,15 @@
 # src/core
 
-Kapsam veri modeli: dosya, satır, dal ve koşul kayıtları.
+Kapsam veri modeli: dosya, fonksiyon, satır, dal, koşul ve bunların
+sayaçları. Diğer tüm analiz modüllerinin ortak dili.
 
-## Buraya neler girer
-- Değer tipleri (ör. dosya kapsamı, satır sayacı, dal sonucu, koşul kaydı)
-- Model üzerinde küçük, saf yardımcılar (ör. yüzde hesaplama)
+**Girer:** veri tipleri, satır aralığı gibi küçük değer tipleri, temel
+sorgular (ör. bir satırın kapsanıp kapsanmadığı).
 
-## Buraya neler GİRMEZ
-- Dosya/ağ G/Ç, süreç çalıştırma
-- Belirli bir formatı (gcov JSON, YAML) bilen kod
+**Girmez:** dosya okuma, biçim ayrıştırma, çıktı biçimlendirme, süreç
+çalıştırma.
 
-## İlişkiler
-- Neye bağımlı: hiçbir modül (yalnızca standart kütüphane).
-- Kim bağımlı: `parse`, `scope`, `aggregate`, `report`, `cli`.
+**İlişki:** hiçbir modüle bağımlı değil. parse, scope, aggregate, report ve
+cli buna bağımlı.
 
 Durum: planlandı.

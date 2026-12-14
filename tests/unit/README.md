@@ -1,16 +1,13 @@
 # tests/unit
 
-Modül başına, hızlı ve G/Ç'siz birim testleri.
+Modül başına birim testleri; her test tek modülü, bellekteki veriyle sınar.
 
-## Buraya neler girer
-- `core`, `parse`, `scope`, `aggregate`, `report` için testler
-- Küçük, elle yazılmış gcov JSON parçaları (test içinde veya yanında)
+**Girer:** core, parse, scope, aggregate, report testleri; parse için
+elle yazılmış küçük gcov JSON örnekleri.
 
-## Buraya neler GİRMEZ
-- Derleyici veya gcov çalıştıran testler (`integration/`)
+**Girmez:** gcc/gcov çalıştıran testler (`integration/`), collect
+adaptörlerinin dış süreçli testleri.
 
-## İlişkiler
-- Neye bağımlı: test ettiği modül ve seçilecek framework (ADR 0004).
-- Kim bağımlı: CTest, CI.
+**İlişki:** test edilen modüle ve seçilecek framework'e bağımlı.
 
-Durum: planlandı.
+Durum: planlandı; doctest ile (`docs/decisions/0003`).

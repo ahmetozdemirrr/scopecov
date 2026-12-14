@@ -1,17 +1,15 @@
 # include/scopecov
 
-Projenin public başlıkları: kütüphane olarak kullanılacak arayüzler.
+Dışa açık başlıklar: eklenti ya da başka bir araç çekirdeği kütüphane olarak
+kullanırsa göreceği arayüz.
 
-## Buraya neler girer
-- Kararlı, dışarıya açık tipler ve fonksiyon bildirimleri
-- Şimdilik yalnızca `version.hpp` (sürümün tek kaynağı; CMake buradan okur)
+**Girer:** kararlı tipler ve fonksiyon bildirimleri. Şimdilik yalnızca
+`version.hpp` (sürüm `CMakeLists.txt`'teki `project(VERSION)`'dan gelir).
 
-## Buraya neler GİRMEZ
-- Modül içi yardımcılar ve uygulama ayrıntıları (bunlar `src/<modül>/` altında)
-- Harici kütüphane başlıklarını dışarı sızdıran tipler
+**Girmez:** modüllerin iç başlıkları (`src/<modül>/` altında kalır),
+uygulama kodu, platforma özgü ayrıntılar.
 
-## İlişkiler
-- Neye bağımlı: yalnızca standart kütüphane.
-- Kim bağımlı: `src/` altındaki tüm modüller ve ileride harici kullanıcılar.
+**İlişki:** tüm modüller buradan okuyabilir; bu dizin hiçbir modüle bağımlı
+değildir.
 
-Durum: planlandı (yalnızca `version.hpp` mevcut).
+Durum: planlandı (yalnızca sürüm başlığı var).

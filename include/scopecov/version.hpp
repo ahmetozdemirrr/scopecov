@@ -2,9 +2,12 @@
 
 #include <string_view>
 
+#ifndef SCOPECOV_VERSION
+#error "SCOPECOV_VERSION is set by the build (CMakeLists.txt)"
+#endif
+
 namespace scopecov {
 
-// Single source of truth for the project version; CMake reads it from here.
-inline constexpr std::string_view version = "0.0.1";
+inline constexpr std::string_view version = SCOPECOV_VERSION;
 
 } // namespace scopecov
